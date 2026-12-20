@@ -57,6 +57,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .dn .ctr small{font-size:10.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:84px}
 .dn .ctr b{font-size:16px;font-weight:600;letter-spacing:-.3px;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .lg{flex:1;min-width:0;display:flex;flex-direction:column;gap:11px;font-size:13px}
+.lgb{display:block;width:100%;text-align:left;padding:0}
 .lg .r{display:flex;justify-content:space-between;gap:8px;align-items:center}.lg .r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
 .bar{height:7px;background:#EDF0F5;border-radius:999px;margin-top:5px}.bar i{display:block;height:7px;border-radius:999px}
@@ -102,8 +103,10 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .ig .on{outline:3px solid var(--tx);outline-offset:2px}
 .cl{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
 .cl button{aspect-ratio:1;width:100%;border-radius:50%}
-.cc{display:flex;align-items:center;gap:10px;margin-top:14px;background:#fff;border-radius:999px;padding:8px 14px;border:.5px solid var(--ln);position:relative;overflow:hidden}
-.cc input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.cc{width:100%;display:flex;align-items:center;gap:10px;margin-top:14px;background:#fff;border-radius:999px;padding:8px 14px;border:.5px solid var(--ln);position:relative;overflow:hidden}
+.rg{-webkit-appearance:none;appearance:none;width:100%;height:30px;border-radius:999px;outline:0;margin:0}
+.rgh{background:linear-gradient(90deg,hsl(0,70%,50%),hsl(60,70%,50%),hsl(120,70%,45%),hsl(180,70%,45%),hsl(240,70%,55%),hsl(300,70%,50%),hsl(359,70%,50%))}
+.rg::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .cc .sw2{width:28px;height:28px;border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}
 .cl .on{outline:2px solid var(--tx);outline-offset:3px}
 .srow{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-top:.5px solid #EDF0F5;font-size:15px}
@@ -122,7 +125,15 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .mi{display:flex;align-items:center;gap:14px;width:100%;padding:13px 6px;color:var(--tx);font-size:15px;border-radius:14px}
 .mi svg.i{color:var(--nv2)}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:22;background:#fff;border-radius:30px 30px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .34s cubic-bezier(.2,.85,.25,1)}
-.sheet{visibility:hidden;transition:transform .34s cubic-bezier(.2,.85,.25,1),visibility 0s .34s}.sheet.show{transform:none;visibility:visible;transition:transform .34s cubic-bezier(.2,.85,.25,1),visibility 0s}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);row-gap:3px;text-align:center}
+.calg b{font-weight:500;color:var(--mu);font-size:11px;padding:4px 0}
+.calg .cd{height:40px;display:flex;align-items:center;justify-content:center;font-size:14px;border-radius:0}
+.calg .cd:active{transform:none}
+.calg .cd i{font-style:normal;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .2s,color .2s}
+.calg .mu{color:#B7C2D3}.calg .rgn{background:var(--soft)}.calg .rs{border-radius:999px 0 0 999px}.calg .re{border-radius:0 999px 999px 0}
+.calg .sel{background:var(--hd);color:#fff;font-weight:600}.calg .tdy{box-shadow:inset 0 0 0 1.5px var(--co)}
+.ps{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 6px}.ps button{font-size:12px;padding:8px 12px;border-radius:999px;background:var(--bg);color:var(--mu)}
+.sheet{max-width:600px;margin:0 auto;visibility:hidden;transition:transform .34s cubic-bezier(.2,.85,.25,1),visibility 0s .34s}.sheet.show{transform:none;visibility:visible;transition:transform .34s cubic-bezier(.2,.85,.25,1),visibility 0s}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%) translateY(20px);background:#15202E;color:#fff;border-radius:999px;padding:12px 18px;font-size:14px;display:flex;gap:14px;align-items:center;z-index:30;opacity:0;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.3,1.3,.5,1);max-width:92vw;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
 .toast button{color:#FFB39F;font-weight:600}
@@ -130,6 +141,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .gb .m{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
 .gb .p{display:flex;gap:3px;align-items:flex-end;flex:1;width:100%;justify-content:center}
 .gb .p i{width:40%;max-width:16px;border-radius:999px 999px 4px 4px;min-height:2px;animation:grow .7s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom}
+.stt{flex:1;background:rgba(255,255,255,.12);border-radius:18px;padding:8px 12px}.stt small{display:block;font-size:11px;color:var(--hdmu)}.stt b{font-weight:600;font-size:15px}
 .row2{display:flex;justify-content:space-between;padding:10px 0;border-top:.5px solid #EDF0F5;font-size:14px}
 .spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 button{transition:transform .18s cubic-bezier(.3,1.6,.5,1)}button:active{transform:scale(.93)}
@@ -163,7 +175,7 @@ button{transition:transform .18s cubic-bezier(.3,1.6,.5,1)}button:active{transfo
 <script>
 'use strict';
 const P={
-menu:'M4 6h16M4 12h16M4 18h16',plus:'M12 5v14M5 12h14',left:'m15 6-6 6 6 6',right:'m9 6 6 6-6 6',back:'M5 12h14M5 12l6 6M5 12l6-6',x:'M18 6 6 18M6 6l12 12',check:'M5 12l5 5L20 7',
+menu:'M4 6h16M4 12h16M4 18h16',plus:'M12 5v14M5 12h14',left:'m15 6-6 6 6 6',right:'m9 6 6 6-6 6',down:'m6 9 6 6 6-6',back:'M5 12h14M5 12l6 6M5 12l6-6',x:'M18 6 6 18M6 6l12 12',check:'M5 12l5 5L20 7',
 cal:'M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM16 3v4M8 3v4M4 11h16',
 trash:'M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3',
 cloud:'M7 18a4.6 4.4 0 0 1 0-9 5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7z',cok:'M7 18a4.6 4.4 0 0 1 0-9 5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7zM9.5 13.5l2 2 3.5-3.5',coff:'M7 18a4.6 4.4 0 0 1 0-9 5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7zM3 3l18 18',
@@ -267,7 +279,7 @@ en:{exp:'Expenses',inc:'Income',bal:'Balance',day:'Day',week:'Week',month:'Month
  impNow:'Import now',allThere:'Every transaction in this file is already here.',impDone:n=>`${n} transactions imported`,sending:'Sending to Google Sheets so it shows on your other devices too.',
  connect:'Connect Google Sheets in Settings so it shows on your other devices too.',toHome:'Go to Home',synced:'Synced',notSynced:'Not synced yet',txN:n=>n+' transactions',newCatBtn:'Add category',
  days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],months:['January','February','March','April','May','June','July','August','September','October','November','December'],
- customColor:'Custom color',gFood:'Food & drink',gTrans:'Transport',gShop:'Shopping',gBills:'Bills & home',gFun:'Fun & lifestyle',gHealth:'Health & family',gMoney:'Money',
+ customColor:'Custom color',hue:'Color',shade:'Shade',more:n=>`+${n} more`,chooseDates:'Choose dates',last7:'Last 7 days',thisMonth:'This month',lastMonth:'Last month',nDays:n=>n+' days',tapHint:'Tap a date, or two dates for a range',dshort:['Mo','Tu','We','Th','Fr','Sa','Su'],perDay:'Per day',perWeek:'Per week',perMonth:'Per month',share:'Share',details:'Details',gFood:'Food & drink',gTrans:'Transport',gShop:'Shopping',gBills:'Bills & home',gFun:'Fun & lifestyle',gHealth:'Health & family',gMoney:'Money',
  acc:{pribadi:'Personal',keluarga:'Family'},loc:'en-US'},
 id:{exp:'Pengeluaran',inc:'Pemasukan',bal:'Saldo',day:'Hari',week:'Minggu',month:'Bulan',year:'Tahun',today:'hari ini',thisWeek:'minggu ini',custom:'Periode pilihan',Today:'Hari ini',Yesterday:'Kemarin',
  cats:n=>n+' kategori',empty:'Kosong',noData:j=>`Belum ada ${j==='keluar'?'pengeluaran':'pemasukan'} di periode ini.`,tx:'Transaksi',seeAll:'Lihat semua',noTx:'Belum ada transaksi.<br>Tekan + atau ketik di kolom catat cepat.',
@@ -284,7 +296,7 @@ id:{exp:'Pengeluaran',inc:'Pemasukan',bal:'Saldo',day:'Hari',week:'Minggu',month
  impNow:'Impor sekarang',allThere:'Semua transaksi di file ini sudah ada.',impDone:n=>`${n} transaksi masuk`,sending:'Sedang dikirim ke Google Sheets supaya muncul juga di perangkat lain.',
  connect:'Sambungkan Google Sheets di Pengaturan supaya muncul juga di perangkat lain.',toHome:'Ke Beranda',synced:'Sinkron',notSynced:'Belum sinkron',txN:n=>n+' transaksi',newCatBtn:'Tambah kategori',
  days:['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],months:['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],
- customColor:'Warna bebas',gFood:'Makan & minum',gTrans:'Transportasi',gShop:'Belanja',gBills:'Tagihan & rumah',gFun:'Hiburan & gaya hidup',gHealth:'Kesehatan & keluarga',gMoney:'Uang',
+ customColor:'Warna bebas',hue:'Warna',shade:'Gelap terang',more:n=>`+${n} lainnya`,chooseDates:'Pilih tanggal',last7:'7 hari terakhir',thisMonth:'Bulan ini',lastMonth:'Bulan lalu',nDays:n=>n+' hari',tapHint:'Tekan satu tanggal, atau dua tanggal untuk rentang',dshort:['Sn','Sl','Rb','Km','Jm','Sb','Mg'],perDay:'Per hari',perWeek:'Per minggu',perMonth:'Per bulan',share:'Porsi',details:'Rincian',gFood:'Makan & minum',gTrans:'Transportasi',gShop:'Belanja',gBills:'Tagihan & rumah',gFun:'Hiburan & gaya hidup',gHealth:'Kesehatan & keluarga',gMoney:'Uang',
  acc:{pribadi:'Pribadi',keluarga:'Keluarga'},loc:'id-ID'}
 };
 const T=()=>L[cfg.lang]||L.en;
@@ -404,14 +416,14 @@ const busyTyping=()=>{const a=document.activeElement;const b=a&&a.tagName==='INP
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(needR&&!(document.activeElement&&document.activeElement.tagName==='INPUT')){needR=false;render()}},50)});
 
 /* ---------- views ---------- */
-let view='home',stack=[],form=null,cform=null,rf={jenis:'semua',q:''},dir=null,imp=null,newId=null,lastKey=null,lastTotal=null;
+let cdet=null;let view='home',stack=[],form=null,cform=null,rf={jenis:'semua',q:''},dir=null,imp=null,newId=null,lastKey=null,lastTotal=null;
 const $=id=>document.getElementById(id);
 function go(v){hideT();stack.push(view);view=v;dir='f';render();window.scrollTo(0,0)}
 function back(){hideT();view=stack.pop()||'home';dir='b';render();window.scrollTo(0,0)}
 function render(){
  document.documentElement.lang=cfg.lang==='id'?'id':'en';
  document.body.classList.toggle('keluarga',ui.akun==='keluarga');
- const f={home:vHome,tx:vTx,riwayat:vRiwayat,kategori:vKat,cform:vCform,grafik:vGrafik,setting:vSetting,impor:vImpor}[view]||vHome;
+ const f={home:vHome,tx:vTx,riwayat:vRiwayat,kategori:vKat,cform:vCform,grafik:vGrafik,setting:vSetting,impor:vImpor,cdet:vCdet,call:vCall}[view]||vHome;
  const m=$('main');m.innerHTML=f();m.style.transform='';
  if(view==='riwayat')listRiwayat();
  if(dir){m.classList.remove('pin','pback');void m.offsetWidth;m.classList.add(dir==='f'?'pin':'pback');dir=null}
@@ -440,9 +452,9 @@ function vHome(){
  const by={};list.forEach(x=>{const c=catOf(x);by[c.id]=(by[c.id]||0)+Number(x.jumlah)});
  const seg=Object.entries(by).map(([id,v])=>({c:db.cat[id],v})).sort((x,y)=>y.v-x.v);
  let acc=0;const one=seg.length===1;
- const arcs=seg.map(s=>{const p=total?s.v/total*100:0,len=one?100:Math.max(p-5,0.01),d=`${len} ${100-len}`,off=one?0:-(acc+2.5);
-  const el=`<circle class="arc" cx="21" cy="21" r="15.9155" fill="none" stroke="${s.c.warna}" stroke-width="5" stroke-linecap="${one?'butt':'round'}" stroke-dashoffset="${off}" style="stroke-dasharray:${anim?'0 100':d}"${anim?` data-d="${d}"`:''}/>`;acc+=p;return el}).join('');
- const lg=seg.length?seg.slice(0,5).map(s=>{const w=(s.v/total*100).toFixed(1)+'%';return `<div><div class="r"><span><i class="dot" style="background:${s.c.warna}"></i>${esc(s.c.nama)}</span><b style="font-weight:600">${rp(s.v)}</b></div><div class="bar"><i style="width:${anim?0:w};background:${s.c.warna}"${anim?` data-w="${w}"`:''}></i></div></div>`}).join('')+(seg.length>5?`<div class="sm">+${seg.length-5} ${t('category').toLowerCase()}</div>`:''):`<div class="sm">${t('noData')(j)}</div>`;
+ const arcs=seg.map(s=>{const p=total?s.v/total*100:0,big=!one&&p>=7,len=one?100:big?p-5:Math.max(p-.8,.35),d=`${len} ${100-len}`,off=one?0:-(acc+(big?2.5:.4));
+  const el=`<circle class="arc" data-act="cdet" data-v="${s.c.id}" cx="21" cy="21" r="15.9155" fill="none" stroke="${s.c.warna}" stroke-width="5" stroke-linecap="${big?'round':'butt'}" stroke-dashoffset="${off}" style="cursor:pointer;stroke-dasharray:${anim?'0 100':d}"${anim?` data-d="${d}"`:''}/>`;acc+=p;return el}).join('');
+ const lg=seg.length?seg.slice(0,5).map(s=>{const w=(s.v/total*100).toFixed(1)+'%';return `<button class="lgb" data-act="cdet" data-v="${s.c.id}"><div class="r"><span><i class="dot" style="background:${s.c.warna}"></i>${esc(s.c.nama)}</span><b style="font-weight:600">${rp(s.v)}</b></div><div class="bar"><i style="width:${anim?0:w};background:${s.c.warna}"${anim?` data-w="${w}"`:''}></i></div></button>`}).join('')+(seg.length>5?`<button class="lgb sm" data-act="go" data-v="call" style="color:var(--co);font-weight:500">${t('more')(seg.length-5)} ›</button>`:''):`<div class="sm">${t('noData')(j)}</div>`;
  let rows='',last='';list.slice(0,40).forEach(x=>{if(x.tanggal!==last){rows+=`<div class="dt"><span>${tglLabel(x.tanggal)}</span></div>`;last=x.tanggal}rows+=txRow(x)});
  const pers=[['hari',t('day')],['minggu',t('week')],['bulan',t('month')],['tahun',t('year')]];
  const nav=ui.per==='periode'?`<div class="nav"><span>${R.lab}</span><button class="cn" data-act="per" data-v="hari" aria-label="${t('closeP')}">${ic('x')}</button></div>`
@@ -525,10 +537,42 @@ function vCform(){
  ${c.id?`<p class="sm">${t('type')}: ${c.jenis==='keluar'?t('exp'):t('inc')} · ${t('account')} ${accName(c.akun)}</p>`:`<div class="fl">${t('type')}</div>${segJ(c.jenis,'cfj',1)}`}
  <div class="fl">${t('icon')}</div>${IGROUPS.map(g=>`<div class="sm" style="margin:12px 4px 8px">${t(g[0])}</div><div class="ig">${g[1].map(n=>`<button class="${c.ikon===n?'on':''}" style="${c.ikon===n?'background:'+c.warna:''}" data-act="cic" data-v="${n}" aria-label="${t('icon')} ${n}">${ic(n)}</button>`).join('')}</div>`).join('')}
  <div class="fl">${t('color')}</div><div class="cl">${COLORS.map(w=>`<button class="${c.warna===w?'on':''}" style="background:${w}" data-act="ccol" data-v="${w}" aria-label="${t('color')} ${w}"></button>`).join('')}</div>
- <label class="cc"><span class="sw2"${COLORS.includes(c.warna)?'':` style="background:${c.warna};outline:2px solid var(--tx);outline-offset:3px"`}></span><span style="flex:1">${t('customColor')}</span>${ic('right')}<input type="color" id="ccustom" value="${/^#[0-9a-f]{6}$/i.test(c.warna)?c.warna:'#FF7A59'}" aria-label="${t('customColor')}"></label>
+ <button class="cc" data-act="ccust"><span class="sw2" id="cprev2"${COLORS.includes(c.warna)?'':` style="background:${c.warna};outline:2px solid var(--tx);outline-offset:3px"`}></span><span style="flex:1;text-align:left">${t('customColor')}</span>${ic(c._cust?'down':'right')}</button>
+ ${c._cust?`<div class="card" style="margin-top:10px"><div class="sm" style="margin-bottom:8px">${t('hue')}</div><input type="range" class="rg rgh" id="chue" min="0" max="359" step="1" value="${c._h}">
+ <div class="sm" style="margin:14px 0 8px">${t('shade')}</div><input type="range" class="rg" id="clit" min="22" max="72" step="1" value="${c._l}" style="background:linear-gradient(90deg,hsl(${c._h},70%,22%),hsl(${c._h},70%,47%),hsl(${c._h},70%,72%))"></div>`:''}
  <button class="btn" data-act="csave">${t('saveCat')}</button>
  ${c.id&&!c.terkunci?`<button class="del" data-act="cdel">${ic('trash')}${t('delCat')}</button>`:''}
  </div>`;
+}
+
+/* ---------- category detail ---------- */
+function vCdet(){
+ const c=db.cat[cdet]||db.cat[lainId(ui.akun,ui.jenis)],R=range(),L=lainId(c.akun,c.jenis);
+ const all=txs(c.akun).filter(x=>x.jenis===c.jenis&&x.tanggal>=R.a&&x.tanggal<=R.b);
+ const list=all.filter(x=>catOf(x).id===c.id).sort(sortTx);
+ const tot=list.reduce((s,x)=>s+Number(x.jumlah),0),gt=all.reduce((s,x)=>s+Number(x.jumlah),0);
+ const days=Math.round((pd(R.b)-pd(R.a))/864e5)+1;let bk=[];
+ if(days>1&&days<=14){for(let i=0;i<days;i++){const d=addD(R.a,i),D=pd(d);bk.push({a:d,b:d,lab:days<=7?DAY(D.getDay()).slice(0,2):String(D.getDate())})}}
+ else if(days>14&&days<=93){let a=R.a;while(a<=R.b){const D=pd(a),off=(D.getDay()+6)%7;let b=addD(a,6-off);if(b>R.b)b=R.b;bk.push({a,b,lab:`${pd(a).getDate()}–${pd(b).getDate()}`});a=addD(b,1)}}
+ else if(days>93){let D=pd(R.a);D=new Date(D.getFullYear(),D.getMonth(),1);while(ds(D)<=R.b){const a=ds(D)<R.a?R.a:ds(D),e=ds(new Date(D.getFullYear(),D.getMonth()+1,0));bk.push({a,b:e>R.b?R.b:e,lab:mon3(D.getMonth())});D=new Date(D.getFullYear(),D.getMonth()+1,1)}}
+ bk.forEach(k=>{k.v=list.filter(x=>x.tanggal>=k.a&&x.tanggal<=k.b).reduce((s,x)=>s+Number(x.jumlah),0)});
+ const mx=Math.max(1,...bk.map(k=>k.v));
+ const chart=bk.length>1?`<div class="card" style="margin-bottom:6px"><div class="sm" style="margin-bottom:8px">${days<=14?t('perDay'):days<=93?t('perWeek'):t('perMonth')}</div>
+  <div class="gb" style="height:110px;gap:${bk.length>8?4:10}px">${bk.map(k=>`<div class="m"><div class="p"><i style="width:${bk.length>8?70:50}%;max-width:22px;height:${k.v?Math.max(k.v/mx*100,4):0}%;${k.v?'':'min-height:0;'}background:${c.warna}"></i></div><span class="sm" style="font-size:10px">${k.lab}</span></div>`).join('')}</div></div>`:'';
+ const groups={};list.forEach(x=>{(groups[x.tanggal]=groups[x.tanggal]||[]).push(x)});
+ let rows='';Object.keys(groups).forEach(d=>{const g=groups[d],sub=g.reduce((s,x)=>s+Number(x.jumlah),0);rows+=`<div class="dt"><span>${tglLabel(d)}</span><span class="am ${c.jenis}" style="font-size:12px">${c.jenis==='keluar'?'−':'+'}${num(sub)}</span></div>`+g.map(txRow).join('')});
+ return `<header class="hd"><div class="hin"><div class="top"><button class="cb" data-act="back" aria-label="${t('back')}">${ic('back')}</button><div class="ttl" style="font-size:14px;font-weight:500;color:var(--hdmu)">${R.lab}</div><span style="width:40px"></span></div>
+ <div style="display:flex;align-items:center;gap:12px;margin-top:8px"><span class="ci" style="width:54px;height:54px;background:${c.warna}">${ic(c.ikon)}</span><div><div class="lbl">${esc(c.nama)}</div><div class="big" style="font-size:28px">${rp(tot)}</div></div></div>
+ <div style="display:flex;gap:8px;margin-top:14px"><div class="stt"><small>${t('tx')}</small><b>${num(list.length)}</b></div><div class="stt"><small>${t('share')}</small><b>${gt?Math.round(tot/gt*100):0}%</b></div></div>
+ </div></header>
+ <div class="wrap rise">${chart}<div class="sec" style="margin-top:14px"><span>${t('details')}</span></div>
+ <div class="card" style="padding:2px 14px 6px">${rows||`<div class="empty">${t('noRes')}</div>`}</div></div>`;
+}
+function vCall(){
+ const R=range(),a=ui.akun,j=ui.jenis,list=txs(a).filter(x=>x.jenis===j&&x.tanggal>=R.a&&x.tanggal<=R.b),total=list.reduce((s,x)=>s+Number(x.jumlah),0);
+ const by={};list.forEach(x=>{const c=catOf(x);by[c.id]=(by[c.id]||0)+Number(x.jumlah)});
+ const seg=Object.entries(by).map(([id,v])=>({c:db.cat[id],v})).sort((x,y)=>y.v-x.v);
+ return hdr(t('categories')+' · '+R.lab)+`<div class="wrap"><div class="card rise" style="padding:4px 14px">${seg.map(s=>`<button class="tr" data-act="cdet" data-v="${s.c.id}">${catIc(s.c)}<div class="n"><div>${esc(s.c.nama)}</div><div class="bar" style="margin-top:6px"><i style="width:${(s.v/total*100).toFixed(1)}%;background:${s.c.warna}"></i></div></div><div style="text-align:right"><b class="am">${rp(s.v)}</b><div class="sm">${Math.round(s.v/total*100)}%</div></div></button>`).join('')}</div></div>`;
 }
 
 /* ---------- charts ---------- */
@@ -563,7 +607,7 @@ function vSetting(){
  <div class="fl" style="margin-top:22px">${t('importData')}</div>
  <div class="card"><div style="display:flex;gap:10px;align-items:center"><span class="ci" style="background:var(--soft);color:var(--nv)">${ic('upload')}</span><div style="flex:1"><div style="font-weight:600">${t('impOld')}</div><div class="sm">${t('impPick')}</div></div></div>
  <label class="btn" style="position:relative;overflow:hidden">${t('pickFile')}<input type="file" id="ifile" accept=".json,application/json" style="position:absolute;inset:0;opacity:0"></label></div>
- <p class="sm" style="text-align:center">Money Manager v6</p>
+ <p class="sm" style="text-align:center">Money Manager v7</p>
  </div>`;
 }
 
@@ -603,11 +647,28 @@ function drawer(open){
   ${[['beranda','home',t('home')],['grafik','chart',t('charts')],['riwayat','list',t('history')],['kategori','grid',t('categories')],['setting','gear',t('settings')]].map(m=>`<button class="mi" data-act="nav" data-v="${m[0]}">${ic(m[1])}${m[2]}</button>`).join('')}</div>`}
  $('dw').classList.toggle('show',open);$('ov').classList.toggle('show',open);
 }
+let cal=null;
 function sheet(open){
- if(open){const R=range();$('sheet').innerHTML=`<div style="font-weight:600;font-size:17px;margin:0 4px 6px">${t('pickP')}</div>
-  <div class="fl">${t('from')}</div><input class="tf" type="date" id="pa" value="${ui.from||R.a}"><div class="fl">${t('to')}</div><input class="tf" type="date" id="pb" value="${ui.to||R.b}">
-  <button class="btn" data-act="papply">${t('apply')}</button><button class="btn sec2" data-act="tutup">${t('cancel')}</button>`}
+ if(open){const R=range();cal={a:R.a,b:R.a===R.b?null:R.b,m:R.a.slice(0,7)+'-01'};calDraw()}
  $('sheet').classList.toggle('show',open);$('ov').classList.toggle('show',open);
+}
+function calDraw(){
+ const m0=pd(cal.m),y=m0.getFullYear(),mo=m0.getMonth(),first=(m0.getDay()+6)%7,start=addD(cal.m,-first),tt=today();
+ const a=cal.a,b=cal.b||cal.a;let cells='';
+ for(let i=0;i<42;i++){const d=addD(start,i),dd=pd(d),out=dd.getMonth()!==mo;
+  if(i===35&&out)break;
+  const inR=a&&d>=a&&d<=b,isA=d===a,isB=d===b,single=a===b;
+  let cls='cd'+(out?' mu':'')+(inR&&!single?' rgn':'')+(isA&&!single?' rs':'')+(isB&&!single?' re':'');
+  cells+=`<button class="${cls}" data-act="cpick" data-v="${d}"><i class="${isA||isB?'sel':d===tt?'tdy':''}">${dd.getDate()}</i></button>`}
+ const n=a?Math.round((pd(b)-pd(a))/864e5)+1:0,A=a?pd(a):null,B=pd(b||tt);
+ const lab=!a?'':a===b?`${DAY(A.getDay())}, ${A.getDate()} ${MON(A.getMonth())} ${A.getFullYear()}`:`${A.getDate()} ${mon3(A.getMonth())} – ${B.getDate()} ${mon3(B.getMonth())} ${B.getFullYear()} · ${t('nDays')(n)}`;
+ $('sheet').innerHTML=`<div style="width:40px;height:5px;border-radius:9px;background:#D5DCE6;margin:-6px auto 12px"></div>
+ <div style="font-weight:600;font-size:17px;margin:0 4px">${t('chooseDates')}</div>
+ <div class="ps">${[['p0',t('Today')],['p7',t('last7')],['pm',t('thisMonth')],['pl',t('lastMonth')]].map(p=>`<button data-act="cpre" data-v="${p[0]}">${p[1]}</button>`).join('')}</div>
+ <div class="nav" style="margin:4px 0 6px"><button class="cn" data-act="cmon" data-v="-1" aria-label="${t('prev')}">${ic('left')}</button><span>${MON(mo)} ${y}</span><button class="cn" data-act="cmon" data-v="1" aria-label="${t('next')}">${ic('right')}</button></div>
+ <div class="calg">${t('dshort').map(x=>`<b>${x}</b>`).join('')}${cells}</div>
+ <div class="sm" style="text-align:center;margin-top:10px;min-height:16px">${lab||t('tapHint')}</div>
+ <button class="btn" data-act="papply">${t('apply')}</button><button class="btn sec2" data-act="tutup">${t('cancel')}</button>`;
 }
 
 /* ---------- toast ---------- */
@@ -643,7 +704,19 @@ const A={
  jenis:v=>{ui.jenis=v;saveUi();render()},
  per:v=>{ui.per=v;ui.ref=today();saveUi();render()},
  shift:v=>shift(Number(v)),periode:()=>sheet(true),
- papply:()=>{let a=$('pa').value,b=$('pb').value;if(!a||!b)return;if(a>b)[a,b]=[b,a];ui.per='periode';ui.from=a;ui.to=b;saveUi();sheet(false);render()},
+ papply:()=>{if(!cal.a)return;const a=cal.a,b=cal.b||cal.a,A=pd(a),B=pd(b);
+  if(a===b){ui.per='hari';ui.ref=a}
+  else if(A.getDate()===1&&ds(new Date(A.getFullYear(),A.getMonth()+1,0))===b){ui.per='bulan';ui.ref=a}
+  else if(A.getDay()===1&&addD(a,6)===b){ui.per='minggu';ui.ref=a}
+  else{ui.per='periode';ui.from=a;ui.to=b}
+  saveUi();sheet(false);render()},
+ cpick:v=>{if(!cal.a||cal.b){cal.a=v;cal.b=null}else if(v<cal.a){cal.b=cal.a;cal.a=v}else if(v===cal.a){cal.b=null}else cal.b=v;calDraw()},
+ cmon:v=>{const d=pd(cal.m);cal.m=ds(new Date(d.getFullYear(),d.getMonth()+Number(v),1));calDraw()},
+ cpre:v=>{const tt=today(),d=pd(tt);if(v==='p0'){cal.a=tt;cal.b=null}else if(v==='p7'){cal.a=addD(tt,-6);cal.b=tt}
+  else if(v==='pm'){cal.a=ds(new Date(d.getFullYear(),d.getMonth(),1));cal.b=ds(new Date(d.getFullYear(),d.getMonth()+1,0))}
+  else{cal.a=ds(new Date(d.getFullYear(),d.getMonth()-1,1));cal.b=ds(new Date(d.getFullYear(),d.getMonth(),0))}
+  cal.m=cal.a.slice(0,7)+'-01';calDraw()},
+ cdet:v=>{cdet=v;go('cdet')},
  go:v=>go(v),
  add:()=>{form=newForm();go('tx');setTimeout(()=>{const a=$('amt');if(a)a.focus()},60)},
  edit:v=>{form=newForm(db.tx[v]);go('tx')},
@@ -665,9 +738,10 @@ const A={
  newcat2:()=>{cform={id:null,akun:ui.akun,jenis:ui.cj||'keluar',nama:'',ikon:'coin',warna:COLORS[0],terkunci:0,urutan:50,dihapus:0};go('cform')},
  cfj:v=>{cform.nama=$('cnama').value;cform.jenis=v;render()},
  cic:v=>{cform.nama=$('cnama').value;cform.ikon=v;render()},
- ccol:v=>{cform.nama=$('cnama').value;cform.warna=v;render()},
+ ccol:v=>{cform.nama=$('cnama').value;cform.warna=v;cform._cust=false;render()},
+ ccust:()=>{cform.nama=$('cnama').value;cform._cust=!cform._cust;if(cform._cust){const[h,l]=hex2hl(cform.warna);cform._h=h;cform._l=l}render()},
  csave:()=>{const n=$('cnama').value.trim();if(!n){$('cerr').textContent=t('errName');return}
-  const c=Object.assign({},cform,{nama:n}),from=c._from;delete c._from;if(!c.id)c.id=uid('k');put('cat',c);
+  const c=Object.assign({},cform,{nama:n}),from=c._from;delete c._from;delete c._cust;delete c._h;delete c._l;if(!c.id)c.id=uid('k');put('cat',c);
   if(from==='tx'&&form){form.kategori=c.id;form.akun=c.akun;form.jenis=c.jenis}
   cform=null;back();toast(t('catSaved'))},
  cdel:()=>{const c=db.cat[cform.id],list=Object.values(db.tx).filter(x=>!x.dihapus&&x.kategori===c.id);
@@ -687,7 +761,14 @@ const A={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=A[b.dataset.act];if(f){e.preventDefault();f(b.dataset.v,b)}});
 document.addEventListener('submit',e=>{if(e.target.id==='qf'){e.preventDefault();const v=$('qin').value.trim();if(v){fb();quick(v)}}});
+function hsl2hex(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return '#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('').toUpperCase()}
+function hex2hl(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return[14,60];const n=parseInt(m[1],16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0;
+ if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[Math.round(h),Math.max(22,Math.min(72,Math.round(l*100)))]}
 document.addEventListener('input',e=>{
+ if((e.target.id==='chue'||e.target.id==='clit')&&cform){cform._h=Number($('chue').value);cform._l=Number($('clit').value);cform.warna=hsl2hex(cform._h,70,cform._l);
+  const ci=document.querySelector('.wrap .ci');if(ci)ci.style.background=cform.warna;document.querySelectorAll('.ig .on').forEach(x=>x.style.background=cform.warna);const p=$('cprev2');if(p){p.style.background=cform.warna;p.style.outline='2px solid var(--tx)';p.style.outlineOffset='3px'}
+  $('clit').style.background=`linear-gradient(90deg,hsl(${cform._h},70%,22%),hsl(${cform._h},70%,47%),hsl(${cform._h},70%,72%))`;
+  document.querySelectorAll('.cl .on').forEach(x=>x.classList.remove('on'))}
  if(e.target.id==='amt'){const d=e.target.value.replace(/\D/g,'').replace(/^0+/,'');e.target.value=d?Number(d).toLocaleString(t('loc')):'';$('ferr').textContent=''}
  if(e.target.id==='rq'){rf.q=e.target.value;listRiwayat()}
  if(e.target.id==='cnama'&&$('cerr'))$('cerr').textContent='';
@@ -695,7 +776,6 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
  if(e.target.id==='ifile'&&e.target.files[0]){readImport(e.target.files[0]);e.target.value=''}
  if(e.target.id==='fdin'&&e.target.value){readForm();form.tanggal=e.target.value;render()}
- if(e.target.id==='ccustom'&&cform){cform.nama=$('cnama').value;cform.warna=e.target.value;render()}
  if(e.target.id==='ssnd'){cfg.snd=e.target.checked;saveCfg()}
  if(e.target.id==='shap'){cfg.hap=e.target.checked;saveCfg();if(cfg.hap)haptic()}
 });
