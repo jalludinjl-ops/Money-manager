@@ -1,4 +1,4 @@
-const CACHE = 'money-v3';
+const CACHE = 'money-v4';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
