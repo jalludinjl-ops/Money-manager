@@ -391,10 +391,12 @@ function haptic(){
  try{if(navigator.vibrate){navigator.vibrate(8);return}
   if(!hapEl){hapEl=document.createElement('label');hapEl.setAttribute('aria-hidden','true');hapEl.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;overflow:hidden';
    const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;hapEl.appendChild(i);document.body.appendChild(hapEl)}
-  hapEl.click()}catch(e){}
+  const ae=document.activeElement;hapEl.click();if(ae&&ae.tagName==='INPUT'&&!/checkbox|range|date|file/.test(ae.type))ae.focus({preventScroll:true})}catch(e){}
 }
 function fb(){click();haptic()}
-document.addEventListener('click',e=>{if(hapEl&&hapEl.contains(e.target))return;if(e.target.closest('button,label,[data-act],input[type=checkbox]'))fb()},true);
+document.addEventListener('click',e=>{const tg=e.target;if(hapEl&&hapEl.contains(tg))return;
+ if((tg.tagName==='INPUT'&&!/checkbox/.test(tg.type))||tg.tagName==='SELECT'||tg.closest('.nt,.qi,.amt'))return;
+ if(tg.closest('button,label,[data-act],input[type=checkbox]'))fb()},true);
 
 /* ---------- sync ---------- */
 let syncing=false,again=false,sstate='ok',timer=null,serr='';
@@ -506,7 +508,7 @@ function vTx(){
  return hdr(rti?t('payRoutine'):f.id?t('editTx'):t('addTx'),rti?'':segJ(f.jenis,'fjenis'))+`<div class="wrap rise">
  ${rti?`<div class="rban">${ic('rep')}${t('routineLbl')}: ${esc(rti.nama)} · ${t('estimate')} ${rp(rti.jumlah)}</div>`:''}
  <div><div class="amt"><span>Rp</span><input id="amt" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="0" value="${f.jumlah?num(f.jumlah):''}" aria-label="${t('amount')}"></div>
- <label class="nt">${ic('edit')}<input id="note" value="${esc(f.catatan)}" autocomplete="off" enterkeyhint="done" aria-label="${t('note')}"></label><div class="err" id="ferr"></div></div>
+ <div class="nt">${ic('edit')}<input id="note" value="${esc(f.catatan)}" autocomplete="off" enterkeyhint="done" aria-label="${t('note')}"></div><div class="err" id="ferr"></div></div>
  <div><div class="fl">${t('category')}</div>
  <div class="cg">${cl.map(c=>`<button class="${c.id===f.kategori?'on':''}" data-act="fcat" data-v="${c.id}">${catIc(c)}${esc(c.nama)}</button>`).join('')}<button data-act="newcat"><span class="ci" style="background:#D5DCE6;color:var(--nv)">${ic('plus')}</span>${t('new')}</button></div></div>
  <div><div class="fl">${t('date')}</div>
@@ -594,7 +596,7 @@ function vRform(){
  if(!fam&&!cl.some(c=>c.id===r.kategori))r.kategori=(cl.find(c=>c.id===`${r.akun}-keluar-tagihan`)||cl[0]||{}).id;
  return hdr(r.id?t('editRoutine'):t('newRoutine'))+`<div class="wrap rise">
  <div><div class="amt"><span>Rp</span><input id="ramt" inputmode="numeric" autocomplete="off" placeholder="0" value="${r.jumlah?num(r.jumlah):''}" aria-label="${t('amount')}"></div>
- <label class="nt">${ic('edit')}<input id="rnama" value="${esc(r.nama)}" autocomplete="off" aria-label="${t('name')}"></label><div class="err" id="rerr"></div></div>
+ <div class="nt">${ic('edit')}<input id="rnama" value="${esc(r.nama)}" autocomplete="off" aria-label="${t('name')}"></div><div class="err" id="rerr"></div></div>
  <div class="card" style="padding:2px 16px">
   <label class="srow"><span>${t('varies')}</span><input type="checkbox" class="sw" id="rvar" ${r.varies?'checked':''}></label>
   <label class="srow"><span>${t('dueDate')}</span><select id="rhari" class="sel">${['<option value="0">'+t('none')+'</option>'].concat(Array.from({length:31},(_,i)=>`<option value="${i+1}"${r.hari===i+1?' selected':''}>${t('every')} ${ord(i+1)}</option>`)).join('')}</select></label>
@@ -670,7 +672,7 @@ function vSetting(){
  <div class="fl" style="margin-top:22px">${t('importData')}</div>
  <div class="card"><div style="display:flex;gap:10px;align-items:center"><span class="ci" style="background:var(--soft);color:var(--nv)">${ic('upload')}</span><div style="flex:1"><div style="font-weight:600">${t('impOld')}</div><div class="sm">${t('impPick')}</div></div></div>
  <label class="btn" style="position:relative;overflow:hidden">${t('pickFile')}<input type="file" id="ifile" accept=".json,application/json" style="position:absolute;inset:0;opacity:0"></label></div>
- <p class="sm" style="text-align:center">Money Manager v12</p>
+ <p class="sm" style="text-align:center">Money Manager v13</p>
  </div>`;
 }
 
