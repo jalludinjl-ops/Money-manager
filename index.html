@@ -37,7 +37,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .seg button{position:relative;z-index:1;padding:9px 0;border-radius:999px;color:var(--hdmu);font-size:14px;transition:color .3s}
 .seg button.on{color:var(--hd);font-weight:600}
 .seg.lt{background:#E3E8F0}.seg.lt .pill{background:var(--nv)}.seg.lt button{color:var(--mu)}.seg.lt button.on{color:#fff}
-.wrap{max-width:600px;margin:0 auto;padding:12px 14px 110px}
+.wrap{max-width:600px;margin:0 auto;padding:12px 14px calc(env(safe-area-inset-bottom) + 40px)}
 .ccard{background:#fff;border-radius:30px;padding:12px 14px 18px;margin:-56px 0 0;position:relative;box-shadow:0 8px 24px rgba(21,32,46,.06)}
 .pch{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-radius:999px;padding:3px}
 .pch .c{font-size:13px;padding:8px 12px;border-radius:999px;color:var(--mu);transition:background .25s,color .25s}
@@ -136,7 +136,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .calg .sel{background:var(--hd);color:#fff;font-weight:600}.calg .tdy{box-shadow:inset 0 0 0 1.5px var(--co)}
 .ps{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 6px}.ps button{font-size:12px;padding:8px 12px;border-radius:999px;background:var(--bg);color:var(--mu)}
 .sheet{max-width:600px;margin:0 auto;visibility:hidden;transition:transform .34s cubic-bezier(.2,.85,.25,1),visibility 0s .34s}.sheet.show{transform:none;visibility:visible;transition:transform .34s cubic-bezier(.2,.85,.25,1),visibility 0s}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%) translateY(20px);background:#15202E;color:#fff;border-radius:999px;padding:12px 18px;font-size:14px;display:flex;gap:14px;align-items:center;z-index:30;opacity:0;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.3,1.3,.5,1);max-width:92vw;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 28px);transform:translateX(-50%) translateY(20px);background:#15202E;color:#fff;border-radius:999px;padding:12px 18px;font-size:14px;display:flex;gap:14px;align-items:center;z-index:30;opacity:0;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.3,1.3,.5,1);max-width:92vw;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
 .toast button{color:#FFB39F;font-weight:600}
 .gb{display:flex;align-items:flex-end;gap:10px;height:150px;padding:8px 4px 0}
@@ -267,7 +267,7 @@ const saveDb=()=>SV('mm_db',db), saveUi=()=>SV('mm_ui',{akun:ui.akun,jenis:ui.je
 /* ---------- language ---------- */
 const L={
 en:{exp:'Expenses',inc:'Income',bal:'Balance',day:'Day',week:'Week',month:'Month',year:'Year',today:'today',thisWeek:'this week',custom:'Custom period',Today:'Today',Yesterday:'Yesterday',
- cats:n=>n+(n===1?' category':' categories'),empty:'Empty',noData:j=>`No ${j==='keluar'?'expenses':'income'} in this period.`,tx:'Transactions',seeAll:'See all',noTx:'No transactions yet.<br>Tap + or use quick add.',
+ cats:n=>n+(n===1?' category':' categories'),empty:'Empty',noData:j=>`No ${j==='keluar'?'expenses':'income'} in this period.`,tx:'Transactions',seeAll:'See all',noTx:'No transactions yet.<br>Tap + to add one.',
  quick:'Quick add: "lunch 25k"',addTx:'Add transaction',editTx:'Edit transaction',recTo:'Record to:',change:'Change',amount:'Amount',category:'Category',new:'New',date:'Date',pickDate:'Pick a date',
  d0:'today',d1:'yesterday',d2:'2 days ago',note:'Note',notePh:'e.g. lunch',save:'Save',delTx:'Delete transaction',errAmt:'Enter an amount first',history:'Transactions',all:'All',search:'Search notes or categories',
  noRes:'No transactions.',categories:'Categories',catHint:'Tap a category to edit it. "Other" can\'t be deleted.',editCat:'Edit category',newCat:'New category',catName:'Category name',errName:'Enter a category name',
@@ -284,7 +284,7 @@ en:{exp:'Expenses',inc:'Income',bal:'Balance',day:'Day',week:'Week',month:'Month
  customColor:'Custom color',hue:'Color',shade:'Shade',more:n=>`+${n} more`,chooseDates:'Choose dates',last7:'Last 7 days',thisMonth:'This month',lastMonth:'Last month',nDays:n=>n+' days',tapHint:'Tap a date, or two dates for a range',dshort:['Mo','Tu','We','Th','Fr','Sa','Su'],perDay:'Per day',perWeek:'Per week',perMonth:'Per month',share:'Share',details:'Details',gFood:'Food & drink',gTrans:'Transport',gShop:'Shopping',gBills:'Bills & home',gFun:'Fun & lifestyle',gHealth:'Health & family',gMoney:'Money',
  acc:{pribadi:'Personal',keluarga:'Family'},loc:'en-US'},
 id:{exp:'Pengeluaran',inc:'Pemasukan',bal:'Saldo',day:'Hari',week:'Minggu',month:'Bulan',year:'Tahun',today:'hari ini',thisWeek:'minggu ini',custom:'Periode pilihan',Today:'Hari ini',Yesterday:'Kemarin',
- cats:n=>n+' kategori',empty:'Kosong',noData:j=>`Belum ada ${j==='keluar'?'pengeluaran':'pemasukan'} di periode ini.`,tx:'Transaksi',seeAll:'Lihat semua',noTx:'Belum ada transaksi.<br>Tekan + atau ketik di kolom catat cepat.',
+ cats:n=>n+' kategori',empty:'Kosong',noData:j=>`Belum ada ${j==='keluar'?'pengeluaran':'pemasukan'} di periode ini.`,tx:'Transaksi',seeAll:'Lihat semua',noTx:'Belum ada transaksi.<br>Tekan + untuk menambah.',
  quick:'Catat cepat: "makan 25rb"',addTx:'Tambah transaksi',editTx:'Edit transaksi',recTo:'Dicatat ke:',change:'Ganti',amount:'Jumlah',category:'Kategori',new:'Baru',date:'Tanggal',pickDate:'Pilih tanggal',
  d0:'hari ini',d1:'kemarin',d2:'2 hari lalu',note:'Catatan',notePh:'Contoh: makan siang',save:'Simpan',delTx:'Hapus transaksi',errAmt:'Isi jumlahnya dulu',history:'Riwayat',all:'Semua',search:'Cari catatan atau kategori',
  noRes:'Tidak ada transaksi.',categories:'Kategori',catHint:'Tekan kategori untuk mengedit. Kategori Lain-lain tidak bisa dihapus.',editCat:'Edit kategori',newCat:'Buat kategori',catName:'Nama kategori',errName:'Isi nama kategori',
@@ -477,8 +477,7 @@ function vHome(){
  </div>
  <div class="sec"><span>${t('tx')}</span><button data-act="go" data-v="riwayat">${t('seeAll')}</button></div>
  <div class="card" style="padding:2px 14px 6px">${rows||`<div class="empty">${t('noTx')}</div>`}</div>
- </div>
- <div class="bot"><div class="bin"><form class="qi" id="qf">${ic('bolt')}<input id="qin" placeholder='${t('quick')}' enterkeyhint="done" autocomplete="off"></form></div></div>`;
+ </div>`;
 }
 
 /* ---------- transaction form ---------- */
@@ -494,7 +493,6 @@ function vTx(){
  const dch=[[tt,t('d0')],[addD(tt,-1),t('d1')],[addD(tt,-2),t('d2')]];
  const other=!dch.some(d=>d[0]===f.tanggal),od=pd(f.tanggal);
  return hdr(f.id?t('editTx'):t('addTx'),segJ(f.jenis,'fjenis'))+`<div class="wrap rise">
- <button class="ab" data-act="fakun"><span style="display:flex;align-items:center;gap:8px">${ic(AKUN[f.akun].ikon)}${t('recTo')} ${accName(f.akun)}</span><span class="sm" style="color:inherit">${t('change')}</span></button>
  <div><div class="amt"><span>Rp</span><input id="amt" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="0" value="${f.jumlah?num(f.jumlah):''}" aria-label="${t('amount')}"></div>
  <label class="nt">${ic('edit')}<input id="note" value="${esc(f.catatan)}" autocomplete="off" enterkeyhint="done" aria-label="${t('note')}"></label><div class="err" id="ferr"></div></div>
  <div><div class="fl">${t('category')}</div>
@@ -609,7 +607,7 @@ function vSetting(){
  <div class="fl" style="margin-top:22px">${t('importData')}</div>
  <div class="card"><div style="display:flex;gap:10px;align-items:center"><span class="ci" style="background:var(--soft);color:var(--nv)">${ic('upload')}</span><div style="flex:1"><div style="font-weight:600">${t('impOld')}</div><div class="sm">${t('impPick')}</div></div></div>
  <label class="btn" style="position:relative;overflow:hidden">${t('pickFile')}<input type="file" id="ifile" accept=".json,application/json" style="position:absolute;inset:0;opacity:0"></label></div>
- <p class="sm" style="text-align:center">Money Manager v8</p>
+ <p class="sm" style="text-align:center">Money Manager v10</p>
  </div>`;
 }
 
