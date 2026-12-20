@@ -376,15 +376,9 @@ function click(){
  if(!cfg.snd)return;
  try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
   const c=actx,tm=c.currentTime;
-  const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();
-  o.type='sine';o.frequency.setValueAtTime(190,tm);o.frequency.exponentialRampToValueAtTime(70,tm+.03);
-  f.type='lowpass';f.frequency.value=900;
-  g.gain.setValueAtTime(0,tm);g.gain.linearRampToValueAtTime(.22,tm+.002);g.gain.exponentialRampToValueAtTime(.0001,tm+.035);
-  o.connect(f).connect(g).connect(c.destination);o.start(tm);o.stop(tm+.045);
-  const n=c.createBufferSource(),buf=c.createBuffer(1,Math.floor(c.sampleRate*.006),c.sampleRate),d=buf.getChannelData(0);
-  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
-  const nf=c.createBiquadFilter(),ng=c.createGain();nf.type='bandpass';nf.frequency.value=2400;nf.Q.value=.8;ng.gain.value=.025;
-  n.buffer=buf;n.connect(nf).connect(ng).connect(c.destination);n.start(tm)}catch(e){}
+  const tone=(type,f1,f2,dur,vol)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f1,tm);if(f2)o.frequency.exponentialRampToValueAtTime(f2,tm+dur*.8);
+   g.gain.setValueAtTime(0,tm);g.gain.linearRampToValueAtTime(vol,tm+.004);g.gain.exponentialRampToValueAtTime(.0001,tm+dur);o.connect(g).connect(c.destination);o.start(tm);o.stop(tm+dur+.02)};
+  tone('sine',330,820,.09,.5);tone('triangle',330,820,.07,.15);tone('sine',160,120,.05,.27)}catch(e){}
 }
 function haptic(){
  if(!cfg.hap)return;
@@ -395,7 +389,7 @@ function haptic(){
 }
 function fb(){click();haptic()}
 document.addEventListener('click',e=>{const tg=e.target;if(hapEl&&hapEl.contains(tg))return;
- if((tg.tagName==='INPUT'&&!/checkbox/.test(tg.type))||tg.tagName==='SELECT'||tg.closest('.nt,.qi,.amt'))return;
+ if((tg.tagName==='INPUT'&&!/checkbox/.test(tg.type))||tg.tagName==='SELECT'||tg.closest('.nt,.qi,.amt')){click();return}
  if(tg.closest('button,label,[data-act],input[type=checkbox]'))fb()},true);
 
 /* ---------- sync ---------- */
@@ -672,7 +666,7 @@ function vSetting(){
  <div class="fl" style="margin-top:22px">${t('importData')}</div>
  <div class="card"><div style="display:flex;gap:10px;align-items:center"><span class="ci" style="background:var(--soft);color:var(--nv)">${ic('upload')}</span><div style="flex:1"><div style="font-weight:600">${t('impOld')}</div><div class="sm">${t('impPick')}</div></div></div>
  <label class="btn" style="position:relative;overflow:hidden">${t('pickFile')}<input type="file" id="ifile" accept=".json,application/json" style="position:absolute;inset:0;opacity:0"></label></div>
- <p class="sm" style="text-align:center">Money Manager v13</p>
+ <p class="sm" style="text-align:center">Money Manager v14</p>
  </div>`;
 }
 
