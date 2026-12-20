@@ -84,8 +84,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .amt{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:18px 0 4px}
 .amt span{font-size:20px;color:var(--mu);padding-bottom:6px}
 .amt input{width:200px;border:0;border-bottom:2px solid var(--co);outline:0;background:none;text-align:center;font-size:32px;font-weight:600;padding:2px 0}
-.nt{display:flex;align-items:center;gap:8px;margin:14px 22px 0;background:#fff;border:.5px solid var(--ln);border-radius:999px;height:46px;padding:0 16px;color:#B7C2D3}
-.nt svg.i{width:18px;height:18px}.nt input{flex:1;border:0;outline:0;background:none;min-width:0}
+.nt{display:block;position:relative;margin:14px 22px 0;background:#fff;border:.5px solid var(--ln);border-radius:999px;height:48px;color:#B7C2D3;overflow:hidden}
+.nt svg.i{position:absolute;left:16px;top:15px;width:18px;height:18px;pointer-events:none}.nt input{position:absolute;inset:0;width:100%;height:100%;border:0;outline:0;background:none;padding:0 16px 0 44px;border-radius:999px}
 .rban{display:flex;align-items:center;gap:8px;background:#FFF1EC;color:#9A3412;border-radius:999px;padding:10px 16px;font-size:13px}.rban svg.i{width:18px;height:18px}
 .err{color:#A32D2D;font-size:13px;text-align:center;min-height:18px}
 .cg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 4px;text-align:center;font-size:12px}
@@ -152,6 +152,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .ck{width:26px;height:26px;border-radius:50%;border:2px solid #B7C2D3;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff}
 .ck.on{background:var(--tq);border-color:var(--tq)}.ck svg.i{width:15px;height:15px;stroke-width:2.6}
 .sel{border:0;background:var(--bg);border-radius:999px;padding:8px 12px;font:inherit;font-size:14px;color:var(--tx);-webkit-appearance:none;appearance:none}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:20px;background:var(--bg);margin-top:8px}.opt .oi{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}.opt>svg.i{color:var(--mu);width:18px;height:18px}
 .row2{display:flex;justify-content:space-between;padding:10px 0;border-top:.5px solid #EDF0F5;font-size:14px}
 .spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 button{transition:transform .18s cubic-bezier(.3,1.6,.5,1)}button:active{transform:scale(.93)}
@@ -289,7 +290,7 @@ en:{exp:'Expenses',inc:'Income',bal:'Balance',day:'Day',week:'Week',month:'Month
  impNow:'Import now',allThere:'Every transaction in this file is already here.',impDone:n=>`${n} transactions imported`,sending:'Sending to Google Sheets so it shows on your other devices too.',
  connect:'Connect Google Sheets in Settings so it shows on your other devices too.',toHome:'Go to Home',synced:'Synced',notSynced:'Not synced yet',txN:n=>n+' transactions',newCatBtn:'Add category',
  days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],months:['January','February','March','April','May','June','July','August','September','October','November','December'],
- customColor:'Custom color',routine:'Routine expenses',totalMonth:'Total per month',estTotal:'Estimated total per month',paidM:'Paid',toPay:'Still to pay',nItems:n=>n+(n===1?' item':' items'),paidOn:'Paid',est:'est.',every:'Every',overdue:'not paid yet',markPaid:'Mark as paid',unmark:'Unmark',rtHint:'Tap an item to edit · ± = amount varies',rtEmpty:'No routine expenses yet.<br>Tap + to add one.',addRoutine:'Add routine expense',newRoutine:'New routine expense',editRoutine:'Edit routine expense',varies:'Amount varies',dueDate:'Due date',none:'None',delRoutine:'Delete routine expense',delRoutineQ:'Delete this routine expense?',errRname:'Enter a name',saved2:'Saved',unmarkQ:'Unmark as paid? The recorded transaction will be deleted too.',payRoutine:'Pay routine expense',routineLbl:'Routine',estimate:'estimate',savePaid:'Save & mark as paid',markedPaid:'Saved and marked as paid',hue:'Color',shade:'Shade',more:n=>`+${n} more`,chooseDates:'Choose dates',last7:'Last 7 days',thisMonth:'This month',lastMonth:'Last month',nDays:n=>n+' days',tapHint:'Tap a date, or two dates for a range',dshort:['Mo','Tu','We','Th','Fr','Sa','Su'],perDay:'Per day',perWeek:'Per week',perMonth:'Per month',share:'Share',details:'Details',gFood:'Food & drink',gTrans:'Transport',gShop:'Shopping',gBills:'Bills & home',gFun:'Fun & lifestyle',gHealth:'Health & family',gMoney:'Money',
+ customColor:'Custom color',routine:'Routine expenses',markFor:'Mark as paid for',optRec:'Record as transaction',optRecSub:'Opens the input page, amount editable',optMark:'Just mark as paid',optMarkSub:'No transaction recorded',markedOnly:'Marked as paid',unmarkQ2:'Unmark as paid?',totalMonth:'Total per month',estTotal:'Estimated total per month',paidM:'Paid',toPay:'Still to pay',nItems:n=>n+(n===1?' item':' items'),paidOn:'Paid',est:'est.',every:'Every',overdue:'not paid yet',markPaid:'Mark as paid',unmark:'Unmark',rtHint:'Tap an item to edit · ± = amount varies',rtEmpty:'No routine expenses yet.<br>Tap + to add one.',addRoutine:'Add routine expense',newRoutine:'New routine expense',editRoutine:'Edit routine expense',varies:'Amount varies',dueDate:'Due date',none:'None',delRoutine:'Delete routine expense',delRoutineQ:'Delete this routine expense?',errRname:'Enter a name',saved2:'Saved',unmarkQ:'Unmark as paid? The recorded transaction will be deleted too.',payRoutine:'Pay routine expense',routineLbl:'Routine',estimate:'estimate',savePaid:'Save & mark as paid',markedPaid:'Saved and marked as paid',hue:'Color',shade:'Shade',more:n=>`+${n} more`,chooseDates:'Choose dates',last7:'Last 7 days',thisMonth:'This month',lastMonth:'Last month',nDays:n=>n+' days',tapHint:'Tap a date, or two dates for a range',dshort:['Mo','Tu','We','Th','Fr','Sa','Su'],perDay:'Per day',perWeek:'Per week',perMonth:'Per month',share:'Share',details:'Details',gFood:'Food & drink',gTrans:'Transport',gShop:'Shopping',gBills:'Bills & home',gFun:'Fun & lifestyle',gHealth:'Health & family',gMoney:'Money',
  acc:{pribadi:'Personal',keluarga:'Family'},loc:'en-US'},
 id:{exp:'Pengeluaran',inc:'Pemasukan',bal:'Saldo',day:'Hari',week:'Minggu',month:'Bulan',year:'Tahun',today:'hari ini',thisWeek:'minggu ini',custom:'Periode pilihan',Today:'Hari ini',Yesterday:'Kemarin',
  cats:n=>n+' kategori',empty:'Kosong',noData:j=>`Belum ada ${j==='keluar'?'pengeluaran':'pemasukan'} di periode ini.`,tx:'Transaksi',seeAll:'Lihat semua',noTx:'Belum ada transaksi.<br>Tekan + untuk menambah.',
@@ -306,7 +307,7 @@ id:{exp:'Pengeluaran',inc:'Pemasukan',bal:'Saldo',day:'Hari',week:'Minggu',month
  impNow:'Impor sekarang',allThere:'Semua transaksi di file ini sudah ada.',impDone:n=>`${n} transaksi masuk`,sending:'Sedang dikirim ke Google Sheets supaya muncul juga di perangkat lain.',
  connect:'Sambungkan Google Sheets di Pengaturan supaya muncul juga di perangkat lain.',toHome:'Ke Beranda',synced:'Sinkron',notSynced:'Belum sinkron',txN:n=>n+' transaksi',newCatBtn:'Tambah kategori',
  days:['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],months:['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],
- customColor:'Warna bebas',routine:'Pengeluaran rutin',totalMonth:'Total per bulan',estTotal:'Estimasi total per bulan',paidM:'Sudah dibayar',toPay:'Belum dibayar',nItems:n=>n+' item',paidOn:'Dibayar',est:'est.',every:'Tiap',overdue:'belum dibayar',markPaid:'Tandai lunas',unmark:'Batal lunas',rtHint:'Tekan item untuk mengedit · ± = nominal tidak tentu',rtEmpty:'Belum ada pengeluaran rutin.<br>Tekan + untuk menambah.',addRoutine:'Tambah pengeluaran rutin',newRoutine:'Pengeluaran rutin baru',editRoutine:'Edit pengeluaran rutin',varies:'Nominal tidak tentu',dueDate:'Jatuh tempo',none:'Tidak ada',delRoutine:'Hapus pengeluaran rutin',delRoutineQ:'Hapus pengeluaran rutin ini?',errRname:'Isi namanya',saved2:'Tersimpan',unmarkQ:'Batalkan tandai lunas? Transaksi yang tercatat juga akan dihapus.',payRoutine:'Bayar pengeluaran rutin',routineLbl:'Rutin',estimate:'estimasi',savePaid:'Simpan & tandai lunas',markedPaid:'Tersimpan dan ditandai lunas',hue:'Warna',shade:'Gelap terang',more:n=>`+${n} lainnya`,chooseDates:'Pilih tanggal',last7:'7 hari terakhir',thisMonth:'Bulan ini',lastMonth:'Bulan lalu',nDays:n=>n+' hari',tapHint:'Tekan satu tanggal, atau dua tanggal untuk rentang',dshort:['Sn','Sl','Rb','Km','Jm','Sb','Mg'],perDay:'Per hari',perWeek:'Per minggu',perMonth:'Per bulan',share:'Porsi',details:'Rincian',gFood:'Makan & minum',gTrans:'Transportasi',gShop:'Belanja',gBills:'Tagihan & rumah',gFun:'Hiburan & gaya hidup',gHealth:'Kesehatan & keluarga',gMoney:'Uang',
+ customColor:'Warna bebas',routine:'Pengeluaran rutin',markFor:'Tandai lunas untuk',optRec:'Catat sebagai transaksi',optRecSub:'Buka halaman input, nominal bisa diubah',optMark:'Cukup tandai lunas',optMarkSub:'Tidak mencatat transaksi',markedOnly:'Ditandai lunas',unmarkQ2:'Batalkan tandai lunas?',totalMonth:'Total per bulan',estTotal:'Estimasi total per bulan',paidM:'Sudah dibayar',toPay:'Belum dibayar',nItems:n=>n+' item',paidOn:'Dibayar',est:'est.',every:'Tiap',overdue:'belum dibayar',markPaid:'Tandai lunas',unmark:'Batal lunas',rtHint:'Tekan item untuk mengedit · ± = nominal tidak tentu',rtEmpty:'Belum ada pengeluaran rutin.<br>Tekan + untuk menambah.',addRoutine:'Tambah pengeluaran rutin',newRoutine:'Pengeluaran rutin baru',editRoutine:'Edit pengeluaran rutin',varies:'Nominal tidak tentu',dueDate:'Jatuh tempo',none:'Tidak ada',delRoutine:'Hapus pengeluaran rutin',delRoutineQ:'Hapus pengeluaran rutin ini?',errRname:'Isi namanya',saved2:'Tersimpan',unmarkQ:'Batalkan tandai lunas? Transaksi yang tercatat juga akan dihapus.',payRoutine:'Bayar pengeluaran rutin',routineLbl:'Rutin',estimate:'estimasi',savePaid:'Simpan & tandai lunas',markedPaid:'Tersimpan dan ditandai lunas',hue:'Warna',shade:'Gelap terang',more:n=>`+${n} lainnya`,chooseDates:'Pilih tanggal',last7:'7 hari terakhir',thisMonth:'Bulan ini',lastMonth:'Bulan lalu',nDays:n=>n+' hari',tapHint:'Tekan satu tanggal, atau dua tanggal untuk rentang',dshort:['Sn','Sl','Rb','Km','Jm','Sb','Mg'],perDay:'Per hari',perWeek:'Per minggu',perMonth:'Per bulan',share:'Porsi',details:'Rincian',gFood:'Makan & minum',gTrans:'Transportasi',gShop:'Belanja',gBills:'Tagihan & rumah',gFun:'Hiburan & gaya hidup',gHealth:'Kesehatan & keluarga',gMoney:'Uang',
  acc:{pribadi:'Pribadi',keluarga:'Keluarga'},loc:'id-ID'}
 };
 const T=()=>L[cfg.lang]||L.en;
@@ -559,7 +560,8 @@ function vCform(){
 /* ---------- routine expenses ---------- */
 const curM=()=>today().slice(0,7);
 const rtList=a=>Object.values(db.rt).filter(r=>!r.dihapus&&r.akun===a).sort((x,y)=>((x.hari||99)-(y.hari||99))||x.nama.localeCompare(y.nama));
-const rtPaid=r=>Object.values(db.tx).find(x=>!x.dihapus&&x.rutin===r.id&&x.tanggal.startsWith(curM()));
+const rtTx=r=>Object.values(db.tx).find(x=>!x.dihapus&&x.rutin===r.id&&x.tanggal.startsWith(curM()));
+const rtPaid=r=>{const x=rtTx(r);if(x)return{jumlah:x.jumlah,tanggal:x.tanggal,tx:x};if(r.lunas&&String(r.lunas).startsWith(curM()))return{jumlah:Number(r.jumlah)||0,tanggal:r.lunas,manual:true};return null};
 const ord=n=>{if(cfg.lang==='id')return 'tgl '+n;const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
 function vRutin(){
  const a=ui.akun,fam=a==='keluarga',list=rtList(a),est=list.reduce((s,r)=>s+Number(r.jumlah||0),0),d=pd(today()),day=d.getDate();
@@ -571,7 +573,7 @@ function vRutin(){
   const c=fam?'':`<button class="ck${p?' on':''}" data-act="rpay" data-v="${r.id}" aria-label="${p?t('unmark'):t('markPaid')}">${p?ic('check'):''}</button>`;
   return `<div class="rti${p?' pd':''}">${c}<button class="rtb" data-act="redit" data-v="${r.id}"><span class="ci" style="background:${r.warna}">${ic(r.ikon)}</span><div class="n"><div>${esc(r.nama)}</div>${sub?`<div class="sm">${sub}</div>`:''}</div><b class="am" style="${!p&&r.varies?'color:var(--mu)':''}">${amt}</b></button></div>`}).join('');
  const stats=fam?`<div class="sm" style="color:var(--hdmu);text-align:center;margin-top:2px">${t('nItems')(list.length)}</div>`:
-  `<div style="display:flex;gap:8px;margin-top:14px"><div class="stt"><small>${t('paidM')} · ${MON(d.getMonth())}</small><b style="color:#7FE0C9">${rp(paidSum)}</b></div><div class="stt"><small>${t('toPay')}</small><b style="color:#FFB39F">${rp(left)}</b></div></div>`;
+''; void paidSum; void left;
  return `<header class="hd"><div class="hin"><div class="top"><button class="cb" data-act="back" aria-label="${t('back')}">${ic('back')}</button><div class="ttl">${t('routine')} · ${accName(a)}</div><span style="width:40px"></span></div>
  <div class="hero" style="margin-top:6px"><div class="lbl">${fam?t('estTotal'):t('totalMonth')}</div><div class="big" style="font-size:30px">${rp(est)}</div></div>${stats}</div></header>
  <div class="wrap rise">${list.length?`<div class="card" style="padding:2px 14px">${rows}</div><p class="sm" style="text-align:center;margin-top:10px">${t('rtHint')}</p>`:`<div class="card"><div class="empty">${t('rtEmpty')}</div></div>`}
@@ -579,6 +581,14 @@ function vRutin(){
  <button class="fab" data-act="rnew" aria-label="${t('addRoutine')}" style="position:fixed;right:max(18px,calc(50% - 282px));bottom:calc(env(safe-area-inset-bottom) + 20px);box-shadow:0 6px 16px rgba(255,122,89,.35)">${ic('plus')}</button>`;
 }
 let rform=null;
+function rtSheet(r){const d=pd(today());
+ $('sheet').innerHTML=`<div style="width:40px;height:5px;border-radius:9px;background:#D5DCE6;margin:-6px auto 12px"></div>
+ <div style="display:flex;align-items:center;gap:12px;margin:0 4px 6px"><span class="ci" style="background:${r.warna}">${ic(r.ikon)}</span><div><div style="font-weight:600;font-size:16px">${esc(r.nama)}</div><div class="sm">${t('markFor')} ${MON(d.getMonth())}</div></div></div>
+ <button class="opt" data-act="rrec" data-v="${r.id}"><span class="oi" style="background:#FFF1EC;color:var(--co)">${ic('plus')}</span><span style="flex:1;text-align:left"><b style="font-weight:600">${t('optRec')}</b><span class="sm" style="display:block">${t('optRecSub')}</span></span>${ic('right')}</button>
+ <button class="opt" data-act="rmark" data-v="${r.id}"><span class="oi" style="background:#E1F5EE;color:#0F7A63">${ic('check')}</span><span style="flex:1;text-align:left"><b style="font-weight:600">${t('optMark')}</b><span class="sm" style="display:block">${t('optMarkSub')}</span></span>${ic('right')}</button>
+ <button class="btn sec2" data-act="tutup" style="margin-top:14px">${t('cancel')}</button>`;
+ $('sheet').classList.add('show');$('ov').classList.add('show');
+}
 function vRform(){
  const r=rform,fam=r.akun==='keluarga',cl=cats(r.akun,'keluar');
  if(!fam&&!cl.some(c=>c.id===r.kategori))r.kategori=(cl.find(c=>c.id===`${r.akun}-keluar-tagihan`)||cl[0]||{}).id;
@@ -660,7 +670,7 @@ function vSetting(){
  <div class="fl" style="margin-top:22px">${t('importData')}</div>
  <div class="card"><div style="display:flex;gap:10px;align-items:center"><span class="ci" style="background:var(--soft);color:var(--nv)">${ic('upload')}</span><div style="flex:1"><div style="font-weight:600">${t('impOld')}</div><div class="sm">${t('impPick')}</div></div></div>
  <label class="btn" style="position:relative;overflow:hidden">${t('pickFile')}<input type="file" id="ifile" accept=".json,application/json" style="position:absolute;inset:0;opacity:0"></label></div>
- <p class="sm" style="text-align:center">Money Manager v11</p>
+ <p class="sm" style="text-align:center">Money Manager v12</p>
  </div>`;
 }
 
@@ -779,8 +789,10 @@ const A={
   const r=Object.assign({},rform,{nama:rform.nama.trim()});if(!r.id)r.id=uid('r');put('rt',r);rform=null;back();toast(t('saved2'))},
  rdel:()=>{if(!confirm(t('delRoutineQ')))return;put('rt',Object.assign({},db.rt[rform.id],{dihapus:1}));rform=null;back()},
  rpay:v=>{const r=db.rt[v],p=rtPaid(r);
-  if(p){if(!confirm(t('unmarkQ')))return;put('tx',Object.assign({},p,{dihapus:1}));render();return}
-  form={id:null,akun:r.akun,jenis:'keluar',kategori:r.kategori||lainId(r.akun,'keluar'),jumlah:Number(r.jumlah)||0,catatan:r.nama,tanggal:today(),rutin:r.id};go('tx');setTimeout(()=>{const a=$('amt');if(a){a.focus();a.select()}},80)},
+  if(p){if(!confirm(p.tx?t('unmarkQ'):t('unmarkQ2')))return;if(p.tx)put('tx',Object.assign({},p.tx,{dihapus:1}));if(r.lunas)put('rt',Object.assign({},r,{lunas:''}));render();return}
+  rtSheet(r)},
+ rrec:v=>{const r=db.rt[v];sheet(false);form={id:null,akun:r.akun,jenis:'keluar',kategori:r.kategori||lainId(r.akun,'keluar'),jumlah:Number(r.jumlah)||0,catatan:r.nama,tanggal:today(),rutin:r.id};go('tx');setTimeout(()=>{const a=$('amt');if(a){a.focus();a.select()}},80)},
+ rmark:v=>{const r=db.rt[v];sheet(false);put('rt',Object.assign({},r,{lunas:today()}));render();toast(t('markedOnly'))},
  go:v=>go(v),
  add:()=>{form=newForm();go('tx');setTimeout(()=>{const a=$('amt');if(a)a.focus()},60)},
  edit:v=>{form=newForm(db.tx[v]);go('tx')},
