@@ -100,8 +100,11 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .ig{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
 .ig button{aspect-ratio:1;border-radius:50%;background:#B7C2D3;color:#fff;display:flex;align-items:center;justify-content:center}
 .ig .on{outline:3px solid var(--tx);outline-offset:2px}
-.cl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-.cl button{width:32px;height:32px;border-radius:50%}
+.cl{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.cl button{aspect-ratio:1;width:100%;border-radius:50%}
+.cc{display:flex;align-items:center;gap:10px;margin-top:14px;background:#fff;border-radius:999px;padding:8px 14px;border:.5px solid var(--ln);position:relative;overflow:hidden}
+.cc input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.cc .sw2{width:28px;height:28px;border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}
 .cl .on{outline:2px solid var(--tx);outline-offset:3px}
 .srow{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-top:.5px solid #EDF0F5;font-size:15px}
 .srow:first-child{border-top:0}
@@ -237,7 +240,7 @@ const IGROUPS=[['gFood',['coffee','boba','cutlery','food','burger','pizza','icec
  ['gFun',['movie','ticket','game','music','gym','book','scissors','camera']],
  ['gHealth',['pill','med','heart','baby','school','paw']],
  ['gMoney',['cash','wallet','bank','card','piggy','trend','refresh','help']]];
-const COLORS=['#FF7A59','#F2994A','#1FA58A','#2FA4C7','#4A6FA5','#7C5CC4','#D6457A','#6B7A90'];
+const COLORS=['#EF4444','#FF7A59','#F2994A','#F59E0B','#EAB308','#84CC16','#22C55E','#1FA58A','#0EA5A4','#06B6D4','#2FA4C7','#3B82F6','#4A6FA5','#1F3A5F','#6366F1','#7C5CC4','#A855F7','#D946EF','#D6457A','#F43F5E','#A16207','#78716C','#6B7A90','#334155'];
 
 /* ---------- storage ---------- */
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
@@ -264,7 +267,7 @@ en:{exp:'Expenses',inc:'Income',bal:'Balance',day:'Day',week:'Week',month:'Month
  impNow:'Import now',allThere:'Every transaction in this file is already here.',impDone:n=>`${n} transactions imported`,sending:'Sending to Google Sheets so it shows on your other devices too.',
  connect:'Connect Google Sheets in Settings so it shows on your other devices too.',toHome:'Go to Home',synced:'Synced',notSynced:'Not synced yet',txN:n=>n+' transactions',newCatBtn:'Add category',
  days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],months:['January','February','March','April','May','June','July','August','September','October','November','December'],
- gFood:'Food & drink',gTrans:'Transport',gShop:'Shopping',gBills:'Bills & home',gFun:'Fun & lifestyle',gHealth:'Health & family',gMoney:'Money',
+ customColor:'Custom color',gFood:'Food & drink',gTrans:'Transport',gShop:'Shopping',gBills:'Bills & home',gFun:'Fun & lifestyle',gHealth:'Health & family',gMoney:'Money',
  acc:{pribadi:'Personal',keluarga:'Family'},loc:'en-US'},
 id:{exp:'Pengeluaran',inc:'Pemasukan',bal:'Saldo',day:'Hari',week:'Minggu',month:'Bulan',year:'Tahun',today:'hari ini',thisWeek:'minggu ini',custom:'Periode pilihan',Today:'Hari ini',Yesterday:'Kemarin',
  cats:n=>n+' kategori',empty:'Kosong',noData:j=>`Belum ada ${j==='keluar'?'pengeluaran':'pemasukan'} di periode ini.`,tx:'Transaksi',seeAll:'Lihat semua',noTx:'Belum ada transaksi.<br>Tekan + atau ketik di kolom catat cepat.',
@@ -281,7 +284,7 @@ id:{exp:'Pengeluaran',inc:'Pemasukan',bal:'Saldo',day:'Hari',week:'Minggu',month
  impNow:'Impor sekarang',allThere:'Semua transaksi di file ini sudah ada.',impDone:n=>`${n} transaksi masuk`,sending:'Sedang dikirim ke Google Sheets supaya muncul juga di perangkat lain.',
  connect:'Sambungkan Google Sheets di Pengaturan supaya muncul juga di perangkat lain.',toHome:'Ke Beranda',synced:'Sinkron',notSynced:'Belum sinkron',txN:n=>n+' transaksi',newCatBtn:'Tambah kategori',
  days:['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],months:['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],
- gFood:'Makan & minum',gTrans:'Transportasi',gShop:'Belanja',gBills:'Tagihan & rumah',gFun:'Hiburan & gaya hidup',gHealth:'Kesehatan & keluarga',gMoney:'Uang',
+ customColor:'Warna bebas',gFood:'Makan & minum',gTrans:'Transportasi',gShop:'Belanja',gBills:'Tagihan & rumah',gFun:'Hiburan & gaya hidup',gHealth:'Kesehatan & keluarga',gMoney:'Uang',
  acc:{pribadi:'Pribadi',keluarga:'Keluarga'},loc:'id-ID'}
 };
 const T=()=>L[cfg.lang]||L.en;
@@ -349,10 +352,16 @@ let actx=null,hapEl=null;
 function click(){
  if(!cfg.snd)return;
  try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
-  const c=actx,tm=c.currentTime,o=c.createOscillator(),g=c.createGain();
-  o.type='triangle';o.frequency.setValueAtTime(1700,tm);o.frequency.exponentialRampToValueAtTime(900,tm+.04);
-  g.gain.setValueAtTime(0,tm);g.gain.linearRampToValueAtTime(.08,tm+.004);g.gain.exponentialRampToValueAtTime(.0001,tm+.05);
-  o.connect(g).connect(c.destination);o.start(tm);o.stop(tm+.06)}catch(e){}
+  const c=actx,tm=c.currentTime;
+  const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();
+  o.type='sine';o.frequency.setValueAtTime(190,tm);o.frequency.exponentialRampToValueAtTime(70,tm+.03);
+  f.type='lowpass';f.frequency.value=900;
+  g.gain.setValueAtTime(0,tm);g.gain.linearRampToValueAtTime(.22,tm+.002);g.gain.exponentialRampToValueAtTime(.0001,tm+.035);
+  o.connect(f).connect(g).connect(c.destination);o.start(tm);o.stop(tm+.045);
+  const n=c.createBufferSource(),buf=c.createBuffer(1,Math.floor(c.sampleRate*.006),c.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const nf=c.createBiquadFilter(),ng=c.createGain();nf.type='bandpass';nf.frequency.value=2400;nf.Q.value=.8;ng.gain.value=.025;
+  n.buffer=buf;n.connect(nf).connect(ng).connect(c.destination);n.start(tm)}catch(e){}
 }
 function haptic(){
  if(!cfg.hap)return;
@@ -516,6 +525,7 @@ function vCform(){
  ${c.id?`<p class="sm">${t('type')}: ${c.jenis==='keluar'?t('exp'):t('inc')} · ${t('account')} ${accName(c.akun)}</p>`:`<div class="fl">${t('type')}</div>${segJ(c.jenis,'cfj',1)}`}
  <div class="fl">${t('icon')}</div>${IGROUPS.map(g=>`<div class="sm" style="margin:12px 4px 8px">${t(g[0])}</div><div class="ig">${g[1].map(n=>`<button class="${c.ikon===n?'on':''}" style="${c.ikon===n?'background:'+c.warna:''}" data-act="cic" data-v="${n}" aria-label="${t('icon')} ${n}">${ic(n)}</button>`).join('')}</div>`).join('')}
  <div class="fl">${t('color')}</div><div class="cl">${COLORS.map(w=>`<button class="${c.warna===w?'on':''}" style="background:${w}" data-act="ccol" data-v="${w}" aria-label="${t('color')} ${w}"></button>`).join('')}</div>
+ <label class="cc"><span class="sw2"${COLORS.includes(c.warna)?'':` style="background:${c.warna};outline:2px solid var(--tx);outline-offset:3px"`}></span><span style="flex:1">${t('customColor')}</span>${ic('right')}<input type="color" id="ccustom" value="${/^#[0-9a-f]{6}$/i.test(c.warna)?c.warna:'#FF7A59'}" aria-label="${t('customColor')}"></label>
  <button class="btn" data-act="csave">${t('saveCat')}</button>
  ${c.id&&!c.terkunci?`<button class="del" data-act="cdel">${ic('trash')}${t('delCat')}</button>`:''}
  </div>`;
@@ -553,7 +563,7 @@ function vSetting(){
  <div class="fl" style="margin-top:22px">${t('importData')}</div>
  <div class="card"><div style="display:flex;gap:10px;align-items:center"><span class="ci" style="background:var(--soft);color:var(--nv)">${ic('upload')}</span><div style="flex:1"><div style="font-weight:600">${t('impOld')}</div><div class="sm">${t('impPick')}</div></div></div>
  <label class="btn" style="position:relative;overflow:hidden">${t('pickFile')}<input type="file" id="ifile" accept=".json,application/json" style="position:absolute;inset:0;opacity:0"></label></div>
- <p class="sm" style="text-align:center">Money Manager v5</p>
+ <p class="sm" style="text-align:center">Money Manager v6</p>
  </div>`;
 }
 
@@ -685,6 +695,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
  if(e.target.id==='ifile'&&e.target.files[0]){readImport(e.target.files[0]);e.target.value=''}
  if(e.target.id==='fdin'&&e.target.value){readForm();form.tanggal=e.target.value;render()}
+ if(e.target.id==='ccustom'&&cform){cform.nama=$('cnama').value;cform.warna=e.target.value;render()}
  if(e.target.id==='ssnd'){cfg.snd=e.target.checked;saveCfg()}
  if(e.target.id==='shap'){cfg.hap=e.target.checked;saveCfg();if(cfg.hap)haptic()}
 });
