@@ -1,4 +1,5 @@
-const CACHE = 'money-v14';
+
+const CACHE = 'money-v15';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -13,12 +14,12 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Tampilkan dari cache dulu (cepat), lalu perbarui cache di belakang.
+// Cache-first for fast launch, then refresh the cache in the background.
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return; // Google Sheets dll. selalu lewat internet
+  if (url.origin !== location.origin) return; // Google Sheets always requires internet
   const key = req.mode === 'navigate' ? './index.html' : req;
   e.respondWith(
     caches.open(CACHE).then(async cache => {
