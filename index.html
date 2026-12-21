@@ -268,7 +268,7 @@ const COLORS=['#EF4444','#FF7A59','#F2994A','#F59E0B','#EAB308','#84CC16','#22C5
 /* ---------- storage ---------- */
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let db=LS('mm_db',{tx:{},cat:{},since:0});if(!db.rt)db.rt={};
+let db=LS('mm_db',{tx:{},cat:{},since:0});if(!db.rt)db.rt={};if(!db.budget)db.budget={};
 let ui=Object.assign({akun:'pribadi',jenis:'keluar',per:'hari',ref:null,from:null,to:null},LS('mm_ui',{}));
 let cfg=Object.assign({url:'',kunci:'',nama:'Jall',last:0,lang:'en',snd:true,hap:true},LS('mm_cfg',{}));
 const saveDb=()=>SV('mm_db',db), saveUi=()=>SV('mm_ui',{akun:ui.akun,jenis:ui.jenis,per:ui.per,ref:ui.ref,from:ui.from,to:ui.to}), saveCfg=()=>SV('mm_cfg',cfg);
@@ -367,6 +367,10 @@ const cats=(a,j)=>Object.values(db.cat).filter(c=>!c.dihapus&&c.akun===a&&c.jeni
 const catOf=x=>{const c=db.cat[x.kategori];return c&&!c.dihapus?c:db.cat[lainId(x.akun,x.jenis)]};
 const txs=a=>Object.values(db.tx).filter(x=>!x.dihapus&&x.akun===a);
 const saldo=a=>txs(a).reduce((s,x)=>s+(x.jenis==='masuk'?1:-1)*Number(x.jumlah||0),0);
+const monthKey=(d=today())=>d.slice(0,7);
+const monthRange=k=>{const [y,m]=k.split('-').map(Number);return{a:`${k}-01`,b:ds(new Date(y,m,0))}};
+const familySpent=k=>{const R=monthRange(k);return txs('keluarga').filter(x=>x.jenis==='keluar'&&x.tanggal>=R.a&&x.tanggal<=R.b).reduce((s,x)=>s+Number(x.jumlah||0),0)};
+const familyBudget=k=>Number((db.budget||{})[k]?.jumlah||0);
 const sortTx=(x,y)=>(y.tanggal.localeCompare(x.tanggal))||(String(y.jam).localeCompare(String(x.jam)))||(y.dibuat-x.dibuat);
 function put(kind,o){o.diubah=Date.now();o._p=1;db[kind][o.id]=o;saveDb();soon()}
 
@@ -403,17 +407,18 @@ async function sync(){
  if(syncing){again=true;return}
  syncing=true;setS('busy');
  const strip=o=>{const c=Object.assign({},o);delete c._p;return c};
- const pT=Object.values(db.tx).filter(o=>o._p).map(strip),pC=Object.values(db.cat).filter(o=>o._p).map(strip),pR=Object.values(db.rt).filter(o=>o._p).map(strip);
+ const pT=Object.values(db.tx).filter(o=>o._p).map(strip),pC=Object.values(db.cat).filter(o=>o._p).map(strip),pR=Object.values(db.rt).filter(o=>o._p).map(strip),pB=Object.values(db.budget).filter(o=>o._p).map(strip);
  try{
-  const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kunci:cfg.kunci,since:db.since||0,tx:pT,cat:pC,rt:pR})});
+  const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kunci:cfg.kunci,since:db.since||0,tx:pT,cat:pC,rt:pR,budget:pB})});
   const j=await r.json();
   if(!j.ok)throw new Error(j.error||t('failed'));
   pT.forEach(o=>{const l=db.tx[o.id];if(l&&l.diubah===o.diubah)delete l._p});
   pC.forEach(o=>{const l=db.cat[o.id];if(l&&l.diubah===o.diubah)delete l._p});
   if(j.rt)pR.forEach(o=>{const l=db.rt[o.id];if(l&&l.diubah===o.diubah)delete l._p});
+  if(j.budget)pB.forEach(o=>{const l=db.budget[o.id];if(l&&l.diubah===o.diubah)delete l._p});
   let ch=false;
   const merge=(k,list)=>list.forEach(o=>{const l=db[k][o.id];if(l&&l._p&&l.diubah>o.diubah)return;if(!l||l.diubah!==o.diubah||l.dihapus!==o.dihapus)ch=true;db[k][o.id]=o});
-  merge('tx',j.tx||[]);merge('cat',j.cat||[]);merge('rt',j.rt||[]);
+  merge('tx',j.tx||[]);merge('cat',j.cat||[]);merge('rt',j.rt||[]);merge('budget',j.budget||[]);
   db.since=j.now;cfg.last=Date.now();saveCfg();ensureSeeds();saveDb();serr='';setS('ok');
   if(ch&&!busyTyping())render();
  }catch(e){serr=e.message||t('failed');setS('off')}
@@ -431,7 +436,7 @@ function back(){hideT();view=stack.pop()||'home';dir='b';render();window.scrollT
 function render(){
  document.documentElement.lang=cfg.lang==='id'?'id':'en';
  document.body.classList.toggle('keluarga',ui.akun==='keluarga');
- const f={home:vHome,tx:vTx,riwayat:vRiwayat,kategori:vKat,cform:vCform,grafik:vGrafik,rutin:vRutin,rform:vRform,setting:vSetting,impor:vImpor,cdet:vCdet,call:vCall}[view]||vHome;
+ const f={home:vHome,tx:vTx,riwayat:vRiwayat,kategori:vKat,cform:vCform,grafik:vGrafik,rutin:vRutin,rform:vRform,setting:vSetting,impor:vImpor,cdet:vCdet,call:vCall,budget:vBudget,budgetHistory:vBudgetHistory}[view]||vHome;
  const m=$('main');m.innerHTML=f();m.style.transform='';
  if(view==='riwayat')listRiwayat();
  if(dir){m.classList.remove('pin','pback');void m.offsetWidth;m.classList.add(dir==='f'?'pin':'pback');dir=null}
@@ -454,7 +459,7 @@ const catIc=c=>`<span class="ci" style="background:${c?c.warna:'#6B7A90'}">${ic(
 function txRow(x){const c=catOf(x);return `<button class="tr${x.id===newId?' new':''}" data-act="edit" data-v="${x.id}">${catIc(c)}<div class="n"><div>${esc(x.catatan||c.nama)}</div><div class="sm">${esc(c.nama)}${x.jam?' · '+esc(x.jam):''}</div></div><span class="am ${x.jenis}">${x.jenis==='keluar'?'−':'+'}${num(x.jumlah)}</span></button>`}
 
 function vHome(){
- const R=range(),a=ui.akun,j=ui.jenis,key=[a,j,R.a,R.b,cfg.lang].join('|'),anim=key!==lastKey;lastKey=key;
+ const R=range(),a=ui.akun,j=a==='keluarga'?'keluar':ui.jenis,key=[a,j,R.a,R.b,cfg.lang].join('|'),anim=key!==lastKey;lastKey=key;
  const list=txs(a).filter(x=>x.jenis===j&&x.tanggal>=R.a&&x.tanggal<=R.b).sort(sortTx);
  const total=list.reduce((s,x)=>s+Number(x.jumlah),0);
  const by={};list.forEach(x=>{const c=catOf(x);by[c.id]=(by[c.id]||0)+Number(x.jumlah)});
@@ -470,8 +475,8 @@ function vHome(){
  const cnt=lastTotal!==null&&lastTotal!==total;const shown=cnt?lastTotal:total;lastTotal=total;
  return `<header class="hd hh"><div class="hin">
  <div class="top"><button class="cb" data-act="menu" aria-label="${t('menu')}">${ic('menu')}</button><button class="chip" data-act="menu">${ic(AKUN[a].ikon)}${accName(a)}</button><button class="cb" id="sbtn" data-act="sync" aria-label="${t('sync')}">${sIcon()}</button></div>
- <div class="hero"><div class="lbl">${t('bal')}</div><div class="big">${rp(saldo(a))}</div></div>
- ${segJ(j,'jenis')}</div></header>
+ <div class="hero"><div class="lbl">${a==='keluarga'?(cfg.lang==='id'?'Total Pengeluaran Bulan Ini':'Total Expenses This Month'):t('bal')}</div><div class="big">${rp(a==='keluarga'?familySpent(monthKey()):saldo(a))}</div></div>
+ ${a==='keluarga'?'':segJ(j,'jenis')}</div></header>
  <div class="wrap">
  <div class="ccard">
   <div class="pch">${pers.map(p=>`<button class="c${ui.per===p[0]?' on':''}" data-act="per" data-v="${p[0]}">${p[1]}</button>`).join('')}<button class="c${ui.per==='periode'?' on':''}" data-act="periode" aria-label="${t('pickP')}" style="padding:7px 10px">${ic('cal').replace('class="i"','class="i" style="width:18px;height:18px"')}</button></div>
@@ -481,11 +486,43 @@ function vHome(){
    <div class="lg">${lg}</div></div>
   <button class="fabc" data-act="add" aria-label="${t('addTx')}">${ic('plus')}</button>
  </div>
+ ${a==='keluarga'?familyBudgetCard():''}
  <div class="sec"><span>${t('tx')}</span><button data-act="go" data-v="riwayat">${t('seeAll')}</button></div>
  <div class="card" style="padding:2px 14px 6px">${rows||`<div class="empty">${t('noTx')}</div>`}</div>
  </div>`;
 }
 
+/* ---------- family monthly budget ---------- */
+function familyBudgetCard(){
+ const k=monthKey(),budget=familyBudget(k),spent=familySpent(k),left=budget-spent,pct=budget>0?Math.min(100,spent/budget*100):0;
+ const label=new Intl.DateTimeFormat(cfg.lang==='id'?'id-ID':'en-US',{month:'long',year:'numeric'}).format(pd(k+'-01'));
+ const status=budget<=0?(cfg.lang==='id'?'Budget belum diatur':'Budget not set'):left<0?(cfg.lang==='id'?'Melebihi budget':'Over budget'):left<=budget*.2?(cfg.lang==='id'?'Budget hampir habis':'Budget running low'):(cfg.lang==='id'?'Budget aman':'Within budget');
+ const remain=budget>0?rp(Math.max(0,left)):rp(0);
+ return `<div class="card" style="margin-top:16px;padding:16px">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><div style="font-weight:600">${cfg.lang==='id'?'Budget Bulanan':'Monthly Budget'}</div><div class="sm">${label}</div></div><button class="sm" style="color:var(--hd);font-weight:600" data-act="budgetHistory">${cfg.lang==='id'?'Riwayat':'History'} ›</button></div>
+  <div style="font-size:25px;font-weight:650;letter-spacing:-.4px;margin-top:12px">${budget>0?rp(budget):(cfg.lang==='id'?'Belum diatur':'Not set')}</div>
+  ${budget>0?`<div class="bar" style="height:10px;margin-top:12px"><i style="height:10px;width:${pct}%;background:${left<0?'#C2410C':'var(--hd)'}"></i></div>
+  <div style="display:flex;justify-content:space-between;gap:10px;margin-top:12px"><div><div class="sm">${cfg.lang==='id'?'Terpakai':'Spent'}</div><b>${rp(spent)}</b></div><div style="text-align:right"><div class="sm">${cfg.lang==='id'?'Sisa budget':'Remaining'}</div><b style="color:${left<0?'var(--out)':'var(--in)'}">${left<0?'−'+rp(Math.abs(left)):remain}</b></div></div>
+  <div class="sm" style="margin-top:8px;color:${left<0?'var(--out)':left<=budget*.2?'#B7791F':'var(--mu)'}">${status}${left<0?' · '+rp(Math.abs(left))+' '+(cfg.lang==='id'?'melewati batas':'over limit'):''}</div>`:`<div class="sm" style="margin-top:6px">${cfg.lang==='id'?'Atur batas pengeluaran keluarga untuk bulan ini.':'Set a spending limit for the family this month.'}</div>`}
+  <button class="btn" style="margin-top:14px;background:var(--hd)" data-act="budgetOpen">${ic('wallet')} ${budget>0?(cfg.lang==='id'?'Ubah Budget':'Edit Budget'):(cfg.lang==='id'?'Atur Budget':'Set Budget')}</button>
+ </div>`;
+}
+function vBudget(){
+ const k=monthKey(),b=familyBudget(k),spent=familySpent(k),label=new Intl.DateTimeFormat(cfg.lang==='id'?'id-ID':'en-US',{month:'long',year:'numeric'}).format(pd(k+'-01'));
+ return hdr(cfg.lang==='id'?'Budget Keluarga':'Family Budget')+`<div class="wrap rise"><div class="card" style="padding:18px">
+ <div class="sm">${cfg.lang==='id'?'Periode berjalan':'Current period'}</div><div style="font-weight:650;font-size:20px;margin-top:3px">${label}</div>
+ <div class="fl" style="margin-top:22px">${cfg.lang==='id'?'Tentukan budget bulanan':'Set monthly budget'}</div>
+ <div class="amt"><span>Rp</span><input id="budgetAmt" inputmode="numeric" autocomplete="off" placeholder="0" value="${b?num(b):''}" aria-label="Budget bulanan"></div>
+ <div class="sm" style="text-align:center;margin-top:10px">${cfg.lang==='id'?'Total pengeluaran saat ini':'Current expenses'}: <b>${rp(spent)}</b></div>
+ <button class="btn" data-act="budgetSave">${cfg.lang==='id'?'Simpan Budget':'Save Budget'}</button>
+ <button class="btn sec2" data-act="budgetHistory">${cfg.lang==='id'?'Lihat Riwayat Budget':'View Budget History'}</button>
+ </div><p class="sm" style="text-align:center;margin:14px 8px">${cfg.lang==='id'?'Budget berlaku untuk bulan kalender ini. Bulan berikutnya menjadi periode baru dan riwayat bulan sebelumnya tetap tersimpan.':'This budget applies to the current calendar month. A new period starts next month and previous history is retained.'}</p></div>`;
+}
+function vBudgetHistory(){
+ const keys=Object.keys(db.budget||{}).filter(k=>db.budget[k]&&!db.budget[k].dihapus).sort().reverse();
+ const rows=keys.map(k=>{const b=familyBudget(k),spent=familySpent(k),left=b-spent;const d=pd(k+'-01'),label=new Intl.DateTimeFormat(cfg.lang==='id'?'id-ID':'en-US',{month:'long',year:'numeric'}).format(d);return `<div class="row2"><div style="flex:1"><b>${label}</b><div class="sm">${cfg.lang==='id'?'Terpakai':'Spent'}: ${rp(spent)}</div><div class="sm">${cfg.lang==='id'?'Sisa':'Remaining'}: <span style="color:${left<0?'var(--out)':'var(--in)'}">${left<0?'−'+rp(Math.abs(left)):rp(left)}</span></div></div><b>${rp(b)}</b></div>`}).join('');
+ return hdr(cfg.lang==='id'?'Riwayat Budget':'Budget History')+`<div class="wrap rise"><div class="card" style="padding:4px 16px 8px">${rows||`<div class="empty">${cfg.lang==='id'?'Belum ada riwayat budget.':'No budget history yet.'}</div>`}</div><button class="btn sec2" data-act="budgetOpen">${cfg.lang==='id'?'Atur Budget Bulan Ini':'Set This Month’s Budget'}</button></div>`;
+}
 /* ---------- transaction form ---------- */
 function newForm(x){
  if(x)return Object.assign({},x);
@@ -494,12 +531,12 @@ function newForm(x){
 }
 function readForm(){if(!form)return;const a=$('amt'),n=$('note');if(a)form.jumlah=Number(a.value.replace(/\D/g,''))||0;if(n)form.catatan=n.value}
 function vTx(){
- const f=form,tt=today(),cl=cats(f.akun,f.jenis);
+ const f=form,tt=today();if(f.akun==='keluarga')f.jenis='keluar';const cl=cats(f.akun,f.jenis);
  if(!cl.some(c=>c.id===f.kategori))f.kategori=(cl[0]||{}).id;
  const dch=[[tt,t('d0')],[addD(tt,-1),t('d1')],[addD(tt,-2),t('d2')]];
  const other=!dch.some(d=>d[0]===f.tanggal),od=pd(f.tanggal);
  const rti=f.rutin?db.rt[f.rutin]:null;
- return hdr(rti?t('payRoutine'):f.id?t('editTx'):t('addTx'),rti?'':segJ(f.jenis,'fjenis'))+`<div class="wrap rise">
+ return hdr(rti?t('payRoutine'):f.id?t('editTx'):t('addTx'),rti||f.akun==='keluarga'?'':segJ(f.jenis,'fjenis'))+`<div class="wrap rise">
  ${rti?`<div class="rban">${ic('rep')}${t('routineLbl')}: ${esc(rti.nama)} · ${t('estimate')} ${rp(rti.jumlah)}</div>`:''}
  <div><div class="amt"><span>Rp</span><input id="amt" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="0" value="${f.jumlah?num(f.jumlah):''}" aria-label="${t('amount')}"></div>
  <div class="nt">${ic('edit')}<input id="note" value="${esc(f.catatan)}" autocomplete="off" enterkeyhint="done" aria-label="${t('note')}"></div><div class="err" id="ferr"></div></div>
@@ -666,7 +703,7 @@ function vSetting(){
  <div class="fl" style="margin-top:22px">${t('importData')}</div>
  <div class="card"><div style="display:flex;gap:10px;align-items:center"><span class="ci" style="background:var(--soft);color:var(--nv)">${ic('upload')}</span><div style="flex:1"><div style="font-weight:600">${t('impOld')}</div><div class="sm">${t('impPick')}</div></div></div>
  <label class="btn" style="position:relative;overflow:hidden">${t('pickFile')}<input type="file" id="ifile" accept=".json,application/json" style="position:absolute;inset:0;opacity:0"></label></div>
- <p class="sm" style="text-align:center">Money Manager v14</p>
+ <p class="sm" style="text-align:center">Money Manager v15</p>
  </div>`;
 }
 
@@ -701,7 +738,7 @@ function drawer(open){
  if(open){
   $('dw').innerHTML=`<div class="dwh"><div class="av">${esc((cfg.nama||'J')[0].toUpperCase())}</div><div><div style="font-weight:600">${esc(cfg.nama)}</div><div style="font-size:12px;color:var(--hdmu)">${cfg.last?t('synced')+' '+fmtSync(cfg.last).slice(0,5)+' '+fmtSync(cfg.last).slice(11):t('notSynced')}</div></div></div>
   <div style="padding:12px"><div class="sm" style="margin:0 6px 8px">${t('accounts')}</div>
-  ${Object.entries(AKUN).map(([k,v])=>`<button class="ak${ui.akun===k?' on':''}" data-act="akun" data-v="${k}"><span class="ci" style="background:${v.warna}">${ic(v.ikon)}</span><span style="flex:1"><b style="font-weight:600">${accName(k)}</b><div class="sm">${t('bal')} ${rp(saldo(k))}</div></span>${ui.akun===k?`<span style="color:${v.warna}">${ic('check')}</span>`:''}</button>`).join('')}
+  ${Object.entries(AKUN).map(([k,v])=>`<button class="ak${ui.akun===k?' on':''}" data-act="akun" data-v="${k}"><span class="ci" style="background:${v.warna}">${ic(v.ikon)}</span><span style="flex:1"><b style="font-weight:600">${accName(k)}</b><div class="sm">${k==='keluarga'?(cfg.lang==='id'?'Pengeluaran bulan ini':'Spent this month')+' '+rp(familySpent(monthKey())):t('bal')+' '+rp(saldo(k))}</div></span>${ui.akun===k?`<span style="color:${v.warna}">${ic('check')}</span>`:''}</button>`).join('')}
   <div style="border-top:.5px solid var(--ln);margin:12px 6px 4px"></div>
   ${[['beranda','home',t('home')],['rutin','rep',t('routine')],['riwayat','list',t('history')],['kategori','grid',t('categories')],['setting','gear',t('settings')]].map(m=>`<button class="mi" data-act="nav" data-v="${m[0]}">${ic(m[1])}${m[2]}</button>`).join('')}</div>`}
  $('dw').classList.toggle('show',open);$('ov').classList.toggle('show',open);
@@ -745,7 +782,7 @@ function quick(text){
  else v=Number(last[1].replace(/[.,]/g,''));
  v=Math.round(v);if(!v){toast(t('badAmt'));return}
  let note=(text.slice(0,last.index)+' '+text.slice(last.index+last[0].length)).replace(/\s+/g,' ').trim();
- const words=note.toLowerCase().split(' ').filter(Boolean),cl=cats(ui.akun,ui.jenis);
+ if(ui.akun==='keluarga')ui.jenis='keluar';const words=note.toLowerCase().split(' ').filter(Boolean),cl=cats(ui.akun,ui.jenis);
  let cat=cl.find(c=>words.some(w=>w.length>2&&c.nama.toLowerCase().split(' ').includes(w)));
  if(!cat)for(const[k,lst]of Object.entries(KW)){if(words.some(w=>lst.split(' ').includes(w))){cat=cl.find(c=>c.id===`${ui.akun}-${ui.jenis}-${k}`);if(cat)break}}
  if(!cat)cat=db.cat[lainId(ui.akun,ui.jenis)];
@@ -760,7 +797,10 @@ function quick(text){
 const A={
  menu:()=>drawer(true),tutup:()=>{drawer(false);sheet(false)},back,
  sync:()=>{sync().then(()=>{if(view==='setting')render()})},
- jenis:v=>{ui.jenis=v;saveUi();render()},
+ jenis:v=>{if(ui.akun==='keluarga')return;ui.jenis=v;saveUi();render()},
+ budgetOpen:()=>go('budget'),
+ budgetHistory:()=>go('budgetHistory'),
+ budgetSave:()=>{const el=$('budgetAmt'),val=Number((el?.value||'').replace(/\D/g,''))||0;if(!val){toast(cfg.lang==='id'?'Masukkan nominal budget':'Enter a budget amount');el?.focus();return}const k=monthKey(),old=db.budget[k]||{};put('budget',Object.assign({},old,{id:k,akun:'keluarga',jumlah:val,dihapus:0}));back();toast(cfg.lang==='id'?'Budget tersimpan':'Budget saved')},
  per:v=>{ui.per=v;ui.ref=today();saveUi();render()},
  shift:v=>shift(Number(v)),periode:()=>sheet(true),
  papply:()=>{if(!cal.a)return;const a=cal.a,b=cal.b||cal.a,A=pd(a),B=pd(b);
@@ -792,13 +832,13 @@ const A={
  go:v=>go(v),
  add:()=>{form=newForm();go('tx');setTimeout(()=>{const a=$('amt');if(a)a.focus()},60)},
  edit:v=>{form=newForm(db.tx[v]);go('tx')},
- fjenis:v=>{readForm();form.jenis=v;form.kategori=null;render()},
+ fjenis:v=>{readForm();if(form.akun==='keluarga')return;form.jenis=v;form.kategori=null;render()},
  fakun:()=>{readForm();form.akun=form.akun==='pribadi'?'keluarga':'pribadi';form.kategori=null;render()},
  fcat:v=>{readForm();form.kategori=v;render()},
  fdate:v=>{readForm();form.tanggal=v;render()},
  newcat:()=>{readForm();cform={id:null,akun:form.akun,jenis:form.jenis,nama:'',ikon:'coin',warna:COLORS[0],terkunci:0,urutan:50,dihapus:0,_from:'tx'};go('cform')},
  fsave:()=>{readForm();const fromRt=!!form.rutin&&!form.id;if(!form.jumlah){$('ferr').textContent=t('errAmt');$('amt').focus();return}
-  const isNew=!form.id,x=Object.assign({},form);
+  const isNew=!form.id,x=Object.assign({},form);if(x.akun==='keluarga')x.jenis='keluar';
   if(isNew){x.id=uid('t');x.jam=nowJam();x.dibuat=Date.now();x.dihapus=0}
   x.catatan=(x.catatan||'').trim();put('tx',x);
   if(isNew&&!fromRt){ui.akun=x.akun;ui.jenis=x.jenis;if(!(range().a<=x.tanggal&&range().b>=x.tanggal)){ui.ref=x.tanggal;if(ui.per==='periode')ui.per='hari'}saveUi()}
@@ -820,7 +860,7 @@ const A={
   if(list.length){const tot=list.reduce((s,x)=>s+Number(x.jumlah),0);if(!confirm(t('catDelQ')(c.nama,list.length,rp(tot))))return;
    const Lk=lainId(c.akun,c.jenis);list.forEach(x=>put('tx',Object.assign({},x,{kategori:Lk})))}
   put('cat',Object.assign({},c,{dihapus:1}));cform=null;back();toast(t('catDeleted'))},
- akun:v=>{ui.akun=v;saveUi();drawer(false);if(view==='tx'||view==='cform'){stack=[];view='home'}render()},
+ akun:v=>{ui.akun=v;if(v==='keluarga')ui.jenis='keluar';saveUi();drawer(false);if(view==='tx'||view==='cform'){stack=[];view='home'}render()},
  nav:v=>{drawer(false);stack=[];
   if(v==='beranda'){ui.akun='pribadi';ui.jenis='keluar';ui.per='hari';ui.ref=today();saveUi();view='home'}
   else{view=v;stack=['home']}
