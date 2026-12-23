@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'money-v15-2';
+const CACHE_NAME = 'money-v15-3';
 
 const APP_FILES = [
   './',
@@ -10,7 +10,7 @@ const APP_FILES = [
   './apple-touch-icon.png'
 ];
 
-// INSTALL: Siapkan cache aplikasi.
+// INSTALL
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
@@ -26,7 +26,7 @@ self.addEventListener('install', event => {
           await cache.put(url.href, response.clone());
         }
       } catch (error) {
-        // Lanjutkan jika file opsional tidak tersedia.
+        // Lewati file yang tidak tersedia.
       }
     }
 
@@ -34,7 +34,7 @@ self.addEventListener('install', event => {
   })());
 });
 
-// ACTIVATE: Hapus cache Money Manager versi lama saja.
+// ACTIVATE
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
@@ -53,7 +53,7 @@ self.addEventListener('activate', event => {
   })());
 });
 
-// FETCH: Network First untuk halaman, Cache First untuk aset.
+// FETCH
 self.addEventListener('fetch', event => {
   const request = event.request;
 
@@ -61,10 +61,10 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url);
 
-  // Jangan mengganggu permintaan ke domain lain.
+  // Jangan cache request lintas domain.
   if (url.origin !== self.location.origin) return;
 
-  // HALAMAN: Network First.
+  // HALAMAN: NETWORK FIRST
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
@@ -91,7 +91,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // ASET: Cache First.
+  // ASET: CACHE FIRST
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
 
