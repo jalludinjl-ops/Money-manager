@@ -122,6 +122,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .sw:checked{background:var(--tq)}.sw:checked::after{transform:translateX(20px)}
 .ov{position:fixed;inset:0;background:rgba(10,20,35,.45);z-index:20;opacity:0;pointer-events:none;transition:opacity .3s}
 .ov.show{opacity:1;pointer-events:auto}
+/* Suppress every visual slide/fade while the active account changes. */
+body.account-switching .dw,body.account-switching .ov,body.account-switching #main{transition:none!important;animation:none!important}
+body.account-switching #main{transform:none!important}
 .dw{position:fixed;top:0;bottom:0;left:0;width:300px;max-width:84vw;background:#fff;z-index:21;transform:translateX(-102%);transition:transform .34s cubic-bezier(.2,.85,.25,1);overflow-y:auto;border-radius:0 30px 30px 0}
 .dw.show{transform:none}
 .dwh{background:var(--hd);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 16px 18px;display:flex;gap:12px;align-items:center;border-radius:0 0 26px 0}
@@ -716,7 +719,7 @@ function vSetting(){
  <div class="fl" style="margin-top:22px">${t('importData')}</div>
  <div class="card"><div style="display:flex;gap:10px;align-items:center"><span class="ci" style="background:var(--soft);color:var(--nv)">${ic('upload')}</span><div style="flex:1"><div style="font-weight:600">${t('impOld')}</div><div class="sm">${t('impPick')}</div></div></div>
  <label class="btn" style="position:relative;overflow:hidden">${t('pickFile')}<input type="file" id="ifile" accept=".json,application/json" style="position:absolute;inset:0;opacity:0"></label></div>
- <p class="sm" style="text-align:center">Money Manager V15.2</p>
+ <p class="sm" style="text-align:center">Money Manager V15.3</p>
  </div>`;
 }
 
@@ -881,13 +884,29 @@ const A={
    const Lk=lainId(c.akun,c.jenis);list.forEach(x=>put('tx',Object.assign({},x,{kategori:Lk})))}
   put('cat',Object.assign({},c,{dihapus:1}));cform=null;back();toast(t('catDeleted'))},
  akun:v=>{
-  if(v!== 'pribadi' && v!=='keluarga')return;
-  ui.akun=v;if(v==='keluarga')ui.jenis='keluar';saveUi();
-  // Account switching is a context change, not page navigation: always land on Home.
+  if(v!=='pribadi' && v!=='keluarga')return;
+  if(v===ui.akun){drawer(false);return}
+
+  // Account switching is an instant context replacement, never page navigation.
+  document.body.classList.add('account-switching');
+  ui.akun=v;
+  if(v==='keluarga')ui.jenis='keluar';
+  saveUi();
   stack=[];view='home';dir=null;form=null;cform=null;
-  const main=$('main');if(main){main.style.transition='none';main.style.transform='';main.classList.remove('pin','pback');}
-  drawer(false,true);render();
-  requestAnimationFrame(()=>{if(main)main.style.transition=''});
+
+  // Hide the drawer and overlay in the same frame as the Home replacement.
+  const dw=$('dw'),ov=$('ov'),main=$('main');
+  if(dw)dw.classList.remove('show');
+  if(ov)ov.classList.remove('show');
+  if(main){main.style.transition='none';main.style.transform='none';main.classList.remove('pin','pback');}
+  render();
+  if(main){main.style.transition='none';main.style.transform='none';}
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      document.body.classList.remove('account-switching');
+      if(main){main.style.transition='';main.style.transform='';}
+    });
+  });
  },
  nav:v=>{drawer(false);stack=[];
   if(v==='beranda'){ui.akun='pribadi';ui.jenis='keluar';ui.per='hari';ui.ref=today();saveUi();view='home'}
