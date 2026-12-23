@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'money-v15-1';
+const CACHE_NAME = 'money-v15-2';
 
 const APP_FILES = [
   './',
@@ -10,7 +10,7 @@ const APP_FILES = [
   './apple-touch-icon.png'
 ];
 
-// INSTALL
+// INSTALL: Siapkan cache aplikasi.
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
@@ -34,7 +34,7 @@ self.addEventListener('install', event => {
   })());
 });
 
-// ACTIVATE
+// ACTIVATE: Hapus cache Money Manager versi lama saja.
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
@@ -53,7 +53,7 @@ self.addEventListener('activate', event => {
   })());
 });
 
-// FETCH
+// FETCH: Network First untuk halaman, Cache First untuk aset.
 self.addEventListener('fetch', event => {
   const request = event.request;
 
@@ -61,32 +61,29 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url);
 
-  // Jangan cache permintaan dari domain lain.
+  // Jangan mengganggu permintaan ke domain lain.
   if (url.origin !== self.location.origin) return;
 
-  // HALAMAN: Network First
+  // HALAMAN: Network First.
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const indexUrl = new URL(
         'index.html',
         self.registration.scope
-      );
+      ).href;
 
       try {
         const response = await fetch(request);
 
         if (response.ok) {
-          await cache.put(
-            indexUrl.href,
-            response.clone()
-          );
+          await cache.put(indexUrl, response.clone());
         }
 
         return response;
       } catch (error) {
         return (
-          await cache.match(indexUrl.href)
+          await cache.match(indexUrl)
         ) || Response.error();
       }
     })());
@@ -94,7 +91,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // ASET: Cache First, lalu Network
+  // ASET: Cache First.
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
 
@@ -104,19 +101,12 @@ self.addEventListener('fetch', event => {
 
     if (cached) return cached;
 
-    try {
-      const response = await fetch(request);
+    const response = await fetch(request);
 
-      if (response.ok) {
-        await cache.put(
-          request,
-          response.clone()
-        );
-      }
-
-      return response;
-    } catch (error) {
-      return Response.error();
+    if (response.ok) {
+      await cache.put(request, response.clone());
     }
+
+    return response;
   })());
 });
