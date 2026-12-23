@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'money-v15-4';
+const CACHE_NAME = 'money-v15-1';
 
 const APP_FILES = [
   './',
@@ -10,44 +10,50 @@ const APP_FILES = [
   './apple-touch-icon.png'
 ];
 
-// Install: cache essential app files individually.
+// INSTALL
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(async cache => {
-      for (const file of APP_FILES) {
-        try {
-          const response = await fetch(file, { cache: 'reload' });
-          if (response.ok) {
-            await cache.put(file, response);
-          }
-        } catch (error) {
-          // Continue if an optional asset is unavailable.
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+
+    for (const file of APP_FILES) {
+      try {
+        const url = new URL(file, self.registration.scope);
+        const response = await fetch(url, {
+          cache: 'reload'
+        });
+
+        if (response.ok) {
+          await cache.put(url.href, response.clone());
         }
+      } catch (error) {
+        // Lanjutkan jika file opsional tidak tersedia.
       }
-      return self.skipWaiting();
-    })
-  );
+    }
+
+    await self.skipWaiting();
+  })());
 });
 
-// Activate: remove only older Money Manager caches.
+// ACTIVATE
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys =>
-        Promise.all(
-          keys
-            .filter(key =>
-              key.startsWith('money-v15-') &&
-              key !== CACHE_NAME
-            )
-            .map(key => caches.delete(key))
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+
+    await Promise.all(
+      keys
+        .filter(key =>
+          (key === 'money-v15' ||
+           key.startsWith('money-v15-')) &&
+          key !== CACHE_NAME
         )
-      )
-      .then(() => self.clients.claim())
-  );
+        .map(key => caches.delete(key))
+    );
+
+    await self.clients.claim();
+  })());
 });
 
-// Fetch: network-first for navigation, cache-first for assets.
+// FETCH
 self.addEventListener('fetch', event => {
   const request = event.request;
 
@@ -55,41 +61,62 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url);
 
+  // Jangan cache permintaan dari domain lain.
   if (url.origin !== self.location.origin) return;
 
+  // HALAMAN: Network First
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME)
-              .then(cache => cache.put('./index.html', copy));
-          }
-          return response;
-        })
-        .catch(async () => {
-          const cache = await caches.open(CACHE_NAME);
-          return (
-            await cache.match('./index.html')
-          ) || Response.error();
-        })
-    );
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const indexUrl = new URL(
+        'index.html',
+        self.registration.scope
+      );
+
+      try {
+        const response = await fetch(request);
+
+        if (response.ok) {
+          await cache.put(
+            indexUrl.href,
+            response.clone()
+          );
+        }
+
+        return response;
+      } catch (error) {
+        return (
+          await cache.match(indexUrl.href)
+        ) || Response.error();
+      }
+    })());
+
     return;
   }
 
-  event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
+  // ASET: Cache First, lalu Network
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
 
-      return fetch(request).then(response => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME)
-            .then(cache => cache.put(request, copy));
-        }
-        return response;
-      });
-    })
-  );
+    const cached = await cache.match(request, {
+      ignoreSearch: true
+    });
+
+    if (cached) return cached;
+
+    try {
+      const response = await fetch(request);
+
+      if (response.ok) {
+        await cache.put(
+          request,
+          response.clone()
+        );
+      }
+
+      return response;
+    } catch (error) {
+      return Response.error();
+    }
+  })());
 });
