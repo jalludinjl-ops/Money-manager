@@ -863,7 +863,7 @@ const A={
   if(list.length){const tot=list.reduce((s,x)=>s+Number(x.jumlah),0);if(!confirm(t('catDelQ')(c.nama,list.length,rp(tot))))return;
    const Lk=lainId(c.akun,c.jenis);list.forEach(x=>put('tx',Object.assign({},x,{kategori:Lk})))}
   put('cat',Object.assign({},c,{dihapus:1}));cform=null;back();toast(t('catDeleted'))},
- akun:v=>{ui.akun=v;if(v==='keluarga')ui.jenis='keluar';saveUi();drawer(false);if(view==='tx'||view==='cform'){stack=[];view='home'}render()},
+ akun:v=>{ui.akun=v;if(v==='keluarga')ui.jenis='keluar';saveUi();drawer(false);stack=[];view='home';form=null;cform=null;dir='b';render();window.scrollTo(0,0)},
  nav:v=>{drawer(false);stack=[];
   if(v==='beranda'){ui.akun='pribadi';ui.jenis='keluar';ui.per='hari';ui.ref=today();saveUi();view='home'}
   else{view=v;stack=['home']}
@@ -908,8 +908,10 @@ document.addEventListener('touchend',()=>{if(!swp)return;const m=$('main');m.sty
  if(swp.on&&swp.dx>90){m.style.transform='';m.style.transition='';fb();back()}else{m.style.transform='';setTimeout(()=>{m.style.transition=''},260)}swp=null});
 
 /* ---------- start ---------- */
+// Personal is the default account whenever the app is opened or reloaded.
+ui.akun='pribadi';ui.jenis='keluar';
 if(ui.per!=='periode')ui.ref=today();
-ensureSeeds();saveDb();render();
+saveUi();ensureSeeds();saveDb();render();
 setTimeout(sync,300);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(view==='home'&&ui.per==='hari'&&ui.ref!==today()){ui.ref=today();render()}sync()}});
 window.addEventListener('online',sync);window.addEventListener('offline',()=>setS('off'));
