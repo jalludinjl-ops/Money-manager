@@ -122,9 +122,6 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .sw:checked{background:var(--tq)}.sw:checked::after{transform:translateX(20px)}
 .ov{position:fixed;inset:0;background:rgba(10,20,35,.45);z-index:20;opacity:0;pointer-events:none;transition:opacity .3s}
 .ov.show{opacity:1;pointer-events:auto}
-/* Suppress every visual slide/fade while the active account changes. */
-body.account-switching .dw,body.account-switching .ov,body.account-switching #main{transition:none!important;animation:none!important}
-body.account-switching #main{transform:none!important}
 .dw{position:fixed;top:0;bottom:0;left:0;width:300px;max-width:84vw;background:#fff;z-index:21;transform:translateX(-102%);transition:transform .34s cubic-bezier(.2,.85,.25,1);overflow-y:auto;border-radius:0 30px 30px 0}
 .dw.show{transform:none}
 .dwh{background:var(--hd);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 16px 18px;display:flex;gap:12px;align-items:center;border-radius:0 0 26px 0}
@@ -490,7 +487,7 @@ function vHome(){
   :`<div class="nav"><button class="cn" data-act="shift" data-v="-1" aria-label="${t('prev')}">${ic('left')}</button><span>${R.lab}</span><button class="cn" data-act="shift" data-v="1" aria-label="${t('next')}">${ic('right')}</button></div>`;
  const cnt=lastTotal!==null&&lastTotal!==total;const shown=cnt?lastTotal:total;lastTotal=total;
  return `<header class="hd hh"><div class="hin">
- <div class="top"><button class="cb" data-act="menu" aria-label="${t('menu')}">${ic('menu')}</button><button class="chip" data-act="menu">${ic(AKUN[a].ikon)}${accName(a)}</button><button class="cb" id="sbtn" data-act="sync" aria-label="${t('sync')}">${sIcon()}</button></div>
+ <div class="top"><button class="cb" data-act="menu" aria-label="${t('menu')}">${ic('menu')}</button><button class="chip" data-act="toggleAccount" aria-label="${cfg.lang==='id'?'Ganti akun':'Switch account'}">${ic(AKUN[a].ikon)}${accName(a)}</button><button class="cb" id="sbtn" data-act="sync" aria-label="${t('sync')}">${sIcon()}</button></div>
  <div class="hero"><div class="lbl">${a==='keluarga'?(cfg.lang==='id'?'Total Pengeluaran Bulan Ini':'Total Expenses This Month'):t('bal')}</div><div class="big">${rp(a==='keluarga'?familySpent(monthKey()):saldo(a))}</div></div>
  ${a==='keluarga'?'':segJ(j,'jenis')}</div></header>
  <div class="wrap">
@@ -719,7 +716,7 @@ function vSetting(){
  <div class="fl" style="margin-top:22px">${t('importData')}</div>
  <div class="card"><div style="display:flex;gap:10px;align-items:center"><span class="ci" style="background:var(--soft);color:var(--nv)">${ic('upload')}</span><div style="flex:1"><div style="font-weight:600">${t('impOld')}</div><div class="sm">${t('impPick')}</div></div></div>
  <label class="btn" style="position:relative;overflow:hidden">${t('pickFile')}<input type="file" id="ifile" accept=".json,application/json" style="position:absolute;inset:0;opacity:0"></label></div>
- <p class="sm" style="text-align:center">Money Manager V15.3</p>
+ <p class="sm" style="text-align:center">Money Manager V15.2</p>
  </div>`;
 }
 
@@ -750,21 +747,14 @@ async function readImport(file){
 }
 
 /* ---------- drawer & sheet ---------- */
-function drawer(open,instant=false){
+function drawer(open){
  if(open){
   $('dw').innerHTML=`<div class="dwh"><div class="av">${esc((cfg.nama||'J')[0].toUpperCase())}</div><div><div style="font-weight:600">${esc(cfg.nama)}</div><div style="font-size:12px;color:var(--hdmu)">${cfg.last?t('synced')+' '+fmtSync(cfg.last).slice(0,5)+' '+fmtSync(cfg.last).slice(11):t('notSynced')}</div></div></div>
   <div style="padding:12px"><div class="sm" style="margin:0 6px 8px">${t('accounts')}</div>
   ${Object.entries(AKUN).map(([k,v])=>`<button class="ak${ui.akun===k?' on':''}" data-act="akun" data-v="${k}"><span class="ci" style="background:${v.warna}">${ic(v.ikon)}</span><span style="flex:1"><b style="font-weight:600">${accName(k)}</b><div class="sm">${k==='keluarga'?(cfg.lang==='id'?'Pengeluaran bulan ini':'Spent this month')+' '+rp(familySpent(monthKey())):t('bal')+' '+rp(saldo(k))}</div></span>${ui.akun===k?`<span style="color:${v.warna}">${ic('check')}</span>`:''}</button>`).join('')}
   <div style="border-top:.5px solid var(--ln);margin:12px 6px 4px"></div>
   ${[['beranda','home',t('home')],['rutin','rep',t('routine')],['riwayat','list',t('history')],['kategori','grid',t('categories')],['setting','gear',t('settings')]].map(m=>`<button class="mi" data-act="nav" data-v="${m[0]}">${ic(m[1])}${m[2]}</button>`).join('')}</div>`}
- if(instant){
-  const dw=$('dw'),ov=$('ov');
-  dw.style.transition='none';ov.style.transition='none';
-  dw.classList.toggle('show',open);ov.classList.toggle('show',open);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{dw.style.transition='';ov.style.transition=''}));
- }else{
-  $('dw').classList.toggle('show',open);$('ov').classList.toggle('show',open);
- }
+ $('dw').classList.toggle('show',open);$('ov').classList.toggle('show',open);
 }
 let cal=null;
 function sheet(open){
@@ -818,7 +808,7 @@ function quick(text){
 
 /* ---------- actions ---------- */
 const A={
- menu:()=>drawer(true),tutup:()=>{drawer(false);sheet(false)},back,
+ menu:()=>drawer(true),toggleAccount:()=>{ui.akun=ui.akun==='pribadi'?'keluarga':'pribadi';if(ui.akun==='keluarga')ui.jenis='keluar';saveUi();drawer(false);sheet(false);stack=[];view='home';dir=null;lastKey=null;render();window.scrollTo(0,0)},tutup:()=>{drawer(false);sheet(false)},back,
  sync:()=>{sync().then(()=>{if(view==='setting')render()})},
  jenis:v=>{if(ui.akun==='keluarga')return;ui.jenis=v;saveUi();render()},
  budgetOpen:()=>go('budget'),
@@ -883,31 +873,7 @@ const A={
   if(list.length){const tot=list.reduce((s,x)=>s+Number(x.jumlah),0);if(!confirm(t('catDelQ')(c.nama,list.length,rp(tot))))return;
    const Lk=lainId(c.akun,c.jenis);list.forEach(x=>put('tx',Object.assign({},x,{kategori:Lk})))}
   put('cat',Object.assign({},c,{dihapus:1}));cform=null;back();toast(t('catDeleted'))},
- akun:v=>{
-  if(v!=='pribadi' && v!=='keluarga')return;
-  if(v===ui.akun){drawer(false);return}
-
-  // Account switching is an instant context replacement, never page navigation.
-  document.body.classList.add('account-switching');
-  ui.akun=v;
-  if(v==='keluarga')ui.jenis='keluar';
-  saveUi();
-  stack=[];view='home';dir=null;form=null;cform=null;
-
-  // Hide the drawer and overlay in the same frame as the Home replacement.
-  const dw=$('dw'),ov=$('ov'),main=$('main');
-  if(dw)dw.classList.remove('show');
-  if(ov)ov.classList.remove('show');
-  if(main){main.style.transition='none';main.style.transform='none';main.classList.remove('pin','pback');}
-  render();
-  if(main){main.style.transition='none';main.style.transform='none';}
-  requestAnimationFrame(()=>{
-    requestAnimationFrame(()=>{
-      document.body.classList.remove('account-switching');
-      if(main){main.style.transition='';main.style.transform='';}
-    });
-  });
- },
+ akun:v=>{ui.akun=v;if(v==='keluarga')ui.jenis='keluar';saveUi();drawer(false);if(view==='tx'||view==='cform'){stack=[];view='home'}render()},
  nav:v=>{drawer(false);stack=[];
   if(v==='beranda'){ui.akun='pribadi';ui.jenis='keluar';ui.per='hari';ui.ref=today();saveUi();view='home'}
   else{view=v;stack=['home']}
@@ -958,9 +924,7 @@ setTimeout(sync,300);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(view==='home'&&ui.per==='hari'&&ui.ref!==today()){ui.ref=today();render()}sync()}});
 window.addEventListener('online',sync);window.addEventListener('offline',()=>setS('off'));
 setInterval(()=>{if(document.visibilityState==='visible')sync()},60000);
-if('serviceWorker' in navigator){
- navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});
-}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
